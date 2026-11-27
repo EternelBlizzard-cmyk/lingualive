@@ -1,5 +1,61 @@
 "use strict";
 
+/* ═══════════════ Pictogrammes (style SF Symbols) ═══════════════
+   Traits fins monochromes, 24x24, qui héritent de la couleur du texte.
+   Aucun emoji dans l'interface : ico("nom") renvoie le SVG en chaîne. */
+
+const ICON_PATHS = {
+  mic: '<path d="M12 3.4a2.8 2.8 0 0 1 2.8 2.8v5a2.8 2.8 0 1 1-5.6 0v-5A2.8 2.8 0 0 1 12 3.4Z"/><path d="M5.6 11.1a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6v3"/>',
+  chat: '<path d="M20.3 11.6c0 3.9-3.7 7.1-8.3 7.1a9.9 9.9 0 0 1-2.5-.3l-4.8 2 1.1-3.4a6.7 6.7 0 0 1-2.1-5.4c0-3.9 3.7-7.1 8.3-7.1s8.3 3.2 8.3 7.1Z"/>',
+  chats: '<path d="M18 13.6c0 2.9-2.8 5.2-6.3 5.2a8.6 8.6 0 0 1-1.9-.2l-3.9 1.6.9-2.7a5 5 0 0 1-1.8-3.9c0-2.9 2.8-5.2 6.3-5.2s6.7 2.3 6.7 5.2Z"/><path d="M8.6 8.2A4.6 4.6 0 0 1 13 4.3c2.9 0 5.3 1.9 5.3 4.3 0 1.1-.5 2.2-1.4 3"/>',
+  cap: '<path d="m3 9.2 9-4.1 9 4.1-9 4.2-9-4.2Z"/><path d="M7.2 11.3v4.1c0 1.4 2.2 2.5 4.8 2.5s4.8-1.1 4.8-2.5v-4.1"/><path d="M20.4 9.8v5.1"/>',
+  book: '<path d="M4.2 5.4A2.4 2.4 0 0 1 6.6 3H19a.8.8 0 0 1 .8.8v13.4H6.6a2.4 2.4 0 0 0-2.4 2.4V5.4Z"/><path d="M4.2 19.6A2.4 2.4 0 0 0 6.6 22h13.2"/>',
+  cards: '<rect x="3.2" y="7.4" width="17.6" height="12.4" rx="3"/><path d="M6.4 4.4h11.2"/><path d="M7.6 12h8.8M7.6 15.4h5.6"/>',
+  chart: '<path d="M4 20h16"/><path d="m4.5 15.4 4.8-4.9 3.4 3.3 6.8-7"/><path d="M15.4 6.3h4.1v4.1"/>',
+  alert: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4v5.4"/><circle cx="12" cy="16.4" r=".95" fill="currentColor" stroke="none"/>',
+  dots: '<circle cx="5.4" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18.6" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+  cloud: '<path d="M7.4 18.4h9.2a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.5-1 3.9 3.9 0 0 0 .8 9Z"/>',
+  flame: '<path d="M12 3.2c3.2 2.4 4.8 5.2 4.8 8.3a4.8 4.8 0 0 1-9.6 0c0-1.4.4-2.6 1.2-3.7.3 1.3.9 2.1 1.8 2.4.5-2.7-.6-5.2 1.8-7Z"/>',
+  sliders: '<path d="M4 7.5h8.5M17.5 7.5H20"/><circle cx="15" cy="7.5" r="2.4"/><path d="M4 16.5h2.5M11.5 16.5H20"/><circle cx="9" cy="16.5" r="2.4"/>',
+  cart: '<circle cx="9.8" cy="19.4" r="1.4"/><circle cx="17.2" cy="19.4" r="1.4"/><path d="M3 4.2h2.3l2.4 11.3h10.3l1.9-7.7H6.4"/>',
+  briefcase: '<rect x="3" y="7.4" width="18" height="12.4" rx="2.6"/><path d="M8.8 7.4V5.8A1.8 1.8 0 0 1 10.6 4h2.8a1.8 1.8 0 0 1 1.8 1.8v1.6"/><path d="M3 12.6h18"/>',
+  person: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c0-3.4 3.1-5.8 7-5.8s7 2.4 7 5.8"/>',
+  calendar: '<rect x="3.4" y="5" width="17.2" height="16" rx="3.2"/><path d="M3.4 10h17.2"/><path d="M8 3v3.6M16 3v3.6"/>',
+  bars: '<path d="M4 20h16"/><rect x="5.8" y="11" width="3.4" height="6" rx="1.2"/><rect x="10.3" y="6.6" width="3.4" height="10.4" rx="1.2"/><rect x="14.8" y="9" width="3.4" height="8" rx="1.2"/>',
+  doc: '<path d="M19 11.4V8.6L14.4 4H7.2a2 2 0 0 0-2 2v12.4a2 2 0 0 0 2 2H12"/><path d="M14 4v5h5"/><path d="m20.6 14.4-5.1 5.1-2.6.7.7-2.6 5.1-5.1a1.2 1.2 0 0 1 1.9 1.9Z"/>',
+  doctext: '<path d="M6.2 3.6h7.6L19 8.8v11.6H6.2z"/><path d="M13.8 3.6V9H19"/><path d="M9 13.2h7M9 16.6h4.6"/>',
+  speaker: '<path d="M4 9.4h3.1l4.4-3.5v12.2L7.1 14.6H4z"/><path d="M15.4 9.4a3.7 3.7 0 0 1 0 5.2"/><path d="M18.2 6.8a7.4 7.4 0 0 1 0 10.4"/>',
+  target: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/>',
+  check: '<path d="m5 12.6 4.6 4.6L19 6.6"/>',
+  checkcircle: '<circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.2 2.6 2.6 5-5.4"/>',
+  xcircle: '<circle cx="12" cy="12" r="8.6"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/>',
+  eye: '<path d="M2.6 12S6.2 5.9 12 5.9 21.4 12 21.4 12 17.8 18.1 12 18.1 2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="3"/>',
+  repeat: '<path d="M4.2 10.4A5.6 5.6 0 0 1 9.8 4.8h7.8"/><path d="m14.8 2 3 2.8-3 2.8"/><path d="M19.8 13.6a5.6 5.6 0 0 1-5.6 5.6H6.4"/><path d="m9.2 22-3-2.8 3-2.8"/>',
+  sparkle: '<path d="M11.4 4.2 13 9l4.8 1.6L13 12.2l-1.6 4.8-1.6-4.8L5 10.6 9.8 9l1.6-4.8Z"/><path d="M18.4 3v3.4M16.7 4.7h3.4"/>',
+  clock: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/>',
+  pin: '<path d="M12 21.4s6.1-5.9 6.1-10.2a6.1 6.1 0 1 0-12.2 0c0 4.3 6.1 10.2 6.1 10.2Z"/><circle cx="12" cy="11" r="2.4"/>',
+  flag: '<path d="M6 21.4V3.6"/><path d="M6 4.6h11.4l-2.3 3.7 2.3 3.7H6"/>',
+  trophy: '<path d="M8 4h8v4.6a4 4 0 0 1-8 0V4Z"/><path d="M8 5.6H5.6A2.4 2.4 0 0 0 8 10M16 5.6h2.4A2.4 2.4 0 0 1 16 10"/><path d="M12 12.6V16"/><path d="M9.2 20h5.6l-.6-4H9.8l-.6 4Z"/>',
+  bulb: '<path d="M9.2 17.2a6 6 0 1 1 5.6 0v1.6a1.6 1.6 0 0 1-1.6 1.6h-2.4a1.6 1.6 0 0 1-1.6-1.6v-1.6Z"/><path d="M10 21.6h4"/>',
+  clipboard: '<rect x="5" y="4.6" width="14" height="16" rx="2.6"/><path d="M9 4.6V3.8A1.8 1.8 0 0 1 10.8 2h2.4A1.8 1.8 0 0 1 15 3.8v.8"/><path d="M8.8 11h6.4M8.8 15h4.4"/>',
+  blocks: '<rect x="3.4" y="4.6" width="17.2" height="6" rx="2"/><rect x="3.4" y="13.4" width="17.2" height="6" rx="2"/>',
+  compass: '<circle cx="12" cy="12" r="8.6"/><path d="m15.2 8.8-1.8 4.6-4.6 1.8 1.8-4.6 4.6-1.8Z"/>',
+  star: '<path d="m12 3.6 2.6 5.3 5.8.9-4.2 4 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4 5.8-.9L12 3.6Z"/>',
+  warning: '<path d="M10.6 4.6 2.9 18a1.6 1.6 0 0 0 1.4 2.4h15.4a1.6 1.6 0 0 0 1.4-2.4L13.4 4.6a1.6 1.6 0 0 0-2.8 0Z"/><path d="M12 9.6v4.2"/><circle cx="12" cy="17" r=".95" fill="currentColor" stroke="none"/>',
+  arrowup: '<path d="M12 19.4V5.4"/><path d="m5.8 11.6 6.2-6.2 6.2 6.2"/>',
+  phonedown: '<path d="M2.6 15.3c5.2-4.7 13.6-4.7 18.8 0l-2.6 2.3a1.7 1.7 0 0 1-2.1-.1l-1.6-1.4a1.7 1.7 0 0 0-1.1-.4h-4a1.7 1.7 0 0 0-1.1.4l-1.6 1.4a1.7 1.7 0 0 1-2.1.1l-2.6-2.3Z" fill="currentColor" stroke="none"/>',
+  phone: '<path d="M7.4 3.8 9.8 8 8 10.2a12.4 12.4 0 0 0 5.8 5.8L16 14.2l4.2 2.4-.9 3a1.6 1.6 0 0 1-1.7 1.1C10.1 19.9 4.1 13.9 3.3 6.4a1.6 1.6 0 0 1 1.1-1.7l3-.9Z"/>',
+  pause: '<path d="M9.4 5.4v13.2M14.6 5.4v13.2"/>',
+  lock: '<rect x="4.8" y="10.4" width="14.4" height="10.2" rx="3"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/>',
+};
+
+function ico(name) {
+  const p = ICON_PATHS[name];
+  if (!p) return "";
+  return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+}
+
 /* ═══════════════ Langues disponibles ═══════════════ */
 
 const LANGS = {
@@ -13,7 +69,7 @@ const LANGS = {
 
 const SCENARIOS = [
   {
-    id: "daily", emoji: "🛒", label: "Vie quotidienne",
+    id: "daily", emoji: "🛒", icon: "cart", tint: "#ff9500", label: "Vie quotidienne",
     desc: "Café, courses, voyages, petites conversations du quotidien.",
     role: "a friendly local you meet in everyday situations (barista, shop assistant, neighbour, fellow traveller — pick one and stay consistent)",
     setting: "everyday life situations in an English-speaking city",
@@ -25,7 +81,7 @@ const SCENARIOS = [
     ],
   },
   {
-    id: "business", emoji: "💼", label: "Business & réunions",
+    id: "business", emoji: "💼", icon: "briefcase", tint: "#5856d6", label: "Business & réunions",
     desc: "Réunions d'équipe, négociations, échanges avec des collègues.",
     role: "a colleague or business counterpart in a professional meeting (project manager, supplier, partner — pick one and stay consistent)",
     setting: "a professional business context: meetings, negotiations, project discussions",
@@ -37,7 +93,7 @@ const SCENARIOS = [
     ],
   },
   {
-    id: "interview", emoji: "🎤", label: "Entretien d'embauche",
+    id: "interview", emoji: "🎤", icon: "person", tint: "#30b0c7", label: "Entretien d'embauche",
     desc: "Un recruteur exigeant te fait passer un vrai entretien.",
     role: "a demanding but fair recruiter conducting a job interview. Ask classic and behavioural questions, dig into vague answers, raise objections about the candidate's profile",
     setting: "a job interview for a position the learner describes (ask them about the role at the start if unclear)",
@@ -49,7 +105,7 @@ const SCENARIOS = [
     ],
   },
   {
-    id: "appointment", emoji: "📅", label: "Rendez-vous & services",
+    id: "appointment", emoji: "📅", icon: "calendar", tint: "#ff3b30", label: "Rendez-vous & services",
     desc: "Médecin, banque, administration, prise de rendez-vous.",
     role: "a service professional (doctor, bank advisor, hotel receptionist, administrative agent — pick one and stay consistent)",
     setting: "appointments and service interactions: medical, banking, administration, hotels",
@@ -62,7 +118,7 @@ const SCENARIOS = [
     ],
   },
   {
-    id: "presentation", emoji: "📊", label: "Présentation client",
+    id: "presentation", emoji: "📊", icon: "bars", tint: "#007aff", label: "Présentation client",
     desc: "Présente un projet, réponds aux questions et aux objections.",
     role: "a client executive attending the learner's presentation. Listen, ask sharp questions, raise objections about cost, timeline and risks — but remain winnable",
     setting: "a client presentation: the learner presents a project, product or results to you",
@@ -74,7 +130,7 @@ const SCENARIOS = [
     ],
   },
   {
-    id: "exam", emoji: "📝", label: "Examens & certifications",
+    id: "exam", emoji: "📝", icon: "doc", tint: "#af52de", label: "Examens & certifications",
     desc: "Un examinateur officiel te fait passer une épreuve orale type IELTS, TOEIC ou entretien visa.",
     role: "an official examiner conducting an oral language exam (IELTS/TOEFL speaking style, or a visa/immigration interview officer — pick the one matching the mission). Structured questions, follow-ups on vague answers, neutral but fair tone, keep strict exam timing",
     setting: "an official speaking examination or formal interview",
@@ -86,7 +142,7 @@ const SCENARIOS = [
     ],
   },
   {
-    id: "free", emoji: "💬", label: "Conversation libre",
+    id: "free", emoji: "💬", icon: "chats", tint: "#34c759", label: "Conversation libre",
     desc: "Discute de tout et de rien : actualité, passions, culture.",
     role: "a curious, cultured conversation partner. Follow the learner's interests, share opinions, gently debate",
     setting: "an open, friendly conversation about any topic the learner enjoys",
@@ -100,7 +156,7 @@ const SCENARIOS = [
 
 // Scénario interne du test de niveau (absent de la grille de contextes)
 const PLACEMENT_SCENARIO = {
-  id: "placement", emoji: "📊", label: "Test de niveau",
+  id: "placement", emoji: "📊", icon: "target", tint: "#8e8e93", label: "Test de niveau",
   role: "a friendly language placement assessor. Start with very simple everyday questions, then raise the difficulty every 2 exchanges (past/future tenses, hypotheticals, opinions to defend, abstract topics) to find the learner's ceiling in about 8-10 exchanges. Adapt instantly: if they struggle, ease off; if they cruise, push harder. Stay warm and encouraging, never say which level you think they are",
   setting: "a relaxed oral placement assessment to evaluate the learner's real speaking level",
   missions: [],
@@ -166,7 +222,7 @@ const PERSONAS = {
     { name: "Raj", flag: "🇮🇳", origin: "Bangalore, India", lang: "en-IN", ttsVoice: "en-IN-PrabhatNeural" },
   ],
   placement: [
-    { name: "Sam", flag: "📊", origin: "international assessment center", lang: "en-US", ttsVoice: "en-US-AriaNeural" },
+    { name: "Sam", flag: "", origin: "international assessment center", lang: "en-US", ttsVoice: "en-US-AriaNeural" },
   ],
   exam: [
     { name: "Margaret", flag: "🇬🇧", origin: "London, UK", lang: "en-GB", ttsVoice: "en-GB-SoniaNeural" },
@@ -277,8 +333,8 @@ async function syncNow() {
 function setSyncChip(ok) {
   const chip = document.getElementById("syncChip");
   if (!chip) return;
-  chip.textContent = ok ? "☁️" : "☁️✕";
-  chip.style.opacity = ok ? "0.85" : "0.5";
+  chip.innerHTML = ico("cloud");
+  chip.classList.toggle("off", !ok);
   chip.title = ok
     ? "Synchronisé PC ↔ téléphone à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
     : "Synchronisation impossible (hors ligne ?) — nouvel essai à la prochaine modification";
@@ -298,7 +354,7 @@ async function api(path, opts = {}) {
     if (res.status === 401) {
       const data = await res.clone().json().catch(() => ({}));
       if (data.codeRequired) {
-        const code = prompt("🔒 Code d'accès LinguaLive :");
+        const code = prompt("Code d'accès LinguaLive :");
         if (code && code.trim()) {
           store.set("accessCode", code.trim());
           opts.headers["X-Access-Code"] = code.trim();
@@ -376,19 +432,19 @@ function checkTargetTerms(userText) {
   for (const t of placed) {
     const ok = document.createElement("div");
     ok.className = "term-placed";
-    ok.textContent = `✅ Terme placé : « ${t.term} »`;
+    ok.textContent = `Terme placé : « ${t.term} »`;
     scroll.appendChild(ok);
-    addCallToast((el) => { el.textContent = `✅ « ${t.term} » placé !`; }, "native");
+    addCallToast((el) => { el.textContent = `« ${t.term} » placé !`; }, "native");
   }
   scroll.scrollTop = scroll.scrollHeight;
 
   if (state.targetTerms.every((t) => t.used)) {
     const banner = document.createElement("div");
     banner.className = "mission-banner";
-    banner.textContent = "🏆 Tous les termes placés !";
+    banner.textContent = "Tous les termes placés !";
     scroll.appendChild(banner);
     scroll.scrollTop = scroll.scrollHeight;
-    if (callOpen()) document.getElementById("callStatus").textContent = "🏆 Tous les termes placés !";
+    if (callOpen()) document.getElementById("callStatus").textContent = "Tous les termes placés !";
   }
 }
 
@@ -419,10 +475,10 @@ function maybeShowTermHint() {
   const scroll = document.getElementById("chatScroll");
   const hint = document.createElement("div");
   hint.className = "coach-note";
-  hint.textContent = `💡 Pense à placer : ${list}`;
+  hint.textContent = `Pense à placer : ${list}`;
   scroll.appendChild(hint);
   scroll.scrollTop = scroll.scrollHeight;
-  addCallToast((el) => { el.textContent = `💡 À placer : ${list}`; });
+  addCallToast((el) => { el.textContent = `À placer : ${list}`; });
 }
 
 /* ═══════════════ Synthèse vocale (TTS) ═══════════════ */
@@ -504,7 +560,7 @@ function noteTtsFallback(detail) {
   if (note) note.hidden = false;
   if (ttsNoticeShown) return;
   ttsNoticeShown = true;
-  const msg = "🔈 Voix de secours : le serveur n'a pas pu générer l'audio"
+  const msg = "Voix de secours : le serveur n'a pas pu générer l'audio"
     + (detail ? " (" + detail + ")" : "")
     + ". La voix du navigateur prend le relais.";
   addCallToast((t) => { t.textContent = msg; });
@@ -667,7 +723,7 @@ function initRecognition() {
   recognition.onerror = (e) => {
     if (e.error === "not-allowed" || e.error === "service-not-allowed") {
       wantListening = false;
-      const msg = "⚠️ Micro bloqué par le navigateur — clique sur l'icône 🔒/🎤 dans la barre d'adresse et autorise le micro.";
+      const msg = "Micro bloqué par le navigateur — clique sur l'icône de cadenas dans la barre d'adresse et autorise le micro.";
       document.getElementById("interimText").textContent = msg;
       if (callOpen()) document.getElementById("callCaption").textContent = msg;
     } else if (e.error === "aborted") {
@@ -677,14 +733,14 @@ function initRecognition() {
       abortStreak = abortStreak.filter((t) => Date.now() - t < 10000);
       if (abortStreak.length >= 3 && !document.hidden) {
         wantListening = false;
-        const msg = "⚠️ Le micro est disputé par un autre onglet/fenêtre LinguaLive ouvert. Ferme les doublons (onglets et appli installée), puis clique sur le micro.";
+        const msg = "Le micro est disputé par un autre onglet/fenêtre LinguaLive ouvert. Ferme les doublons (onglets et appli installée), puis clique sur le micro.";
         document.getElementById("interimText").textContent = msg;
         if (callOpen()) { document.getElementById("callCaption").textContent = msg; setCallState("", undefined); }
         abortStreak = [];
       }
     } else if (e.error !== "no-speech") {
       // Erreur passagère (network…) : on l'affiche et la relance auto fera le reste
-      document.getElementById("interimText").textContent = `⚠️ micro : ${e.error} — reconnexion…`;
+      document.getElementById("interimText").textContent = `micro : ${e.error} — reconnexion…`;
     }
   };
 
@@ -750,7 +806,7 @@ function finishUtterance() {
     state.repeatTarget = null;
     const pct = Math.round(repeatScore(rt.text, text) * 100);
     if (rt.statusEl?.isConnected) {
-      rt.statusEl.textContent = pct >= 75 ? `✅ ${pct} %` : `🔁 ${pct} % — réessaie`;
+      rt.statusEl.textContent = pct >= 75 ? `${pct} %` : `${pct} % — réessaie`;
       rt.statusEl.classList.toggle("ok", pct >= 75);
     }
     // Reprend le fil de la conversation si on était en session mains libres
@@ -786,10 +842,10 @@ function repeatDrill(text, statusEl) {
     recognition.lang = (state.inSession && state.persona?.lang)
       || ({ en: "en-US", es: "es-ES", de: "de-DE", it: "it-IT" }[state.lang] || "en-US");
   }
-  if (statusEl) { statusEl.textContent = "🔊 écoute…"; statusEl.classList.remove("ok"); }
+  if (statusEl) { statusEl.textContent = "Écoute…"; statusEl.classList.remove("ok"); }
   state.repeatTarget = { text, statusEl };
   speak(text, () => {
-    if (statusEl?.isConnected) statusEl.textContent = "🎤 à toi — répète la phrase";
+    if (statusEl?.isConnected) statusEl.textContent = "À toi — répète la phrase";
     startListening();
     // Filet de sécurité : sans répétition dans les 20 s, on rend la parole à la
     // conversation (sinon la phrase suivante serait avalée par le mode répétition)
@@ -820,12 +876,12 @@ function buildRepeatRow(text, subtitle, usage) {
   status.className = "rr-status";
   const listen = document.createElement("button");
   listen.className = "rv-btn";
-  listen.textContent = "🔊";
+  listen.innerHTML = ico("speaker");
   listen.title = "Écouter";
   listen.onclick = () => { state.repeatTarget = null; speak(text); };
   const rep = document.createElement("button");
   rep.className = "rv-btn know";
-  rep.textContent = "🎤";
+  rep.innerHTML = ico("mic");
   rep.title = "Écouter puis répéter au micro";
   rep.onclick = () => repeatDrill(text, status);
   actions.append(status, listen, rep);
@@ -838,7 +894,7 @@ function startListening() {
   if (document.hidden) {
     // Chrome n'accorde le micro qu'à l'onglet visible : on reprendra au retour
     micPausedByHide = true;
-    const msg = "⏸️ Micro en pause — reviens sur cet onglet pour reprendre la parole.";
+    const msg = "Micro en pause — reviens sur cet onglet pour reprendre la parole.";
     document.getElementById("interimText").textContent = msg;
     if (callOpen()) document.getElementById("callStatus").textContent = msg;
     return;
@@ -880,10 +936,10 @@ function callOpen() { return !callOverlayEl().hidden; }
 function openCall() {
   if (!state.inSession) return;
   callOverlayEl().hidden = false;
-  document.getElementById("callFlag").textContent = state.persona?.flag || "🎙️";
+  document.getElementById("callFlag").textContent = state.persona?.name?.[0] || "\u00b7";
   document.getElementById("callName").textContent = state.persona?.name || state.scenario.label;
   document.getElementById("callScenarioLabel").textContent =
-    `${state.scenario.emoji} ${state.scenario.label} · ${state.level}${state.mission ? " · 🎯 mission en cours" : ""}`;
+    `${state.scenario.label} · ${state.level}${state.mission ? " · mission en cours" : ""}`;
 }
 
 function closeCall() {
@@ -896,7 +952,7 @@ function setCallState(mode, caption) {
   o.classList.remove("speaking", "listening", "thinking");
   if (mode) o.classList.add(mode);
   const labels = {
-    listening: "🟢 Je t'écoute — parle librement",
+    listening: "Je t'écoute — parle librement",
     thinking: "réfléchit…",
     speaking: `${state.persona?.name || "Ton interlocuteur"} parle — touche l'avatar pour l'interrompre`,
   };
@@ -924,7 +980,7 @@ function callToastsFromCoach(t) {
   }
   if (t.nativeVersion) {
     addCallToast((el) => {
-      const b = document.createElement("b"); b.textContent = "🗣 Un natif dirait : ";
+      const b = document.createElement("b"); b.textContent = "Un natif dirait : ";
       const s = document.createElement("span"); s.textContent = t.nativeVersion;
       el.append(b, s);
     }, "native");
@@ -1012,15 +1068,15 @@ function renderSetup() {
   const langRow = document.getElementById("langRow");
   langRow.innerHTML = Object.entries(LANGS).map(([code, l]) => `
     <button class="level-pill ${code === state.lang ? "active" : ""}" data-lang="${code}">
-      <strong>${l.flag}</strong><span>${l.label}</span>
+      <strong>${code.toUpperCase()}</strong><span>${l.label}</span>
     </button>`).join("");
   // Pastille de langue en haut a gauche (reference : le drapeau au-dessus de l'accueil)
   const chip = document.getElementById("langChip");
-  if (chip) chip.textContent = LANGS[state.lang].flag;
+  if (chip) chip.textContent = state.lang.toUpperCase();
   const grid = document.getElementById("scenarioGrid");
   grid.innerHTML = SCENARIOS.map((s) => `
-    <button class="scenario-card ${s.id === state.scenario.id ? "active" : ""}" data-id="${s.id}">
-      <span class="sc-emoji">${s.emoji}</span>
+    <button class="scenario-card ${s.id === state.scenario.id ? "active" : ""}" data-id="${s.id}" style="--tint:${s.tint}">
+      <span class="sc-emoji">${ico(s.icon)}</span>
       <h3>${s.label}</h3>
       <p>${s.desc}</p>
     </button>`).join("");
@@ -1034,7 +1090,7 @@ function renderPersonas() {
   if (!list.some((p) => p.name === state.persona?.name)) state.persona = list[0];
   row.innerHTML = list.map((p) => `
     <button class="persona-card ${p.name === state.persona?.name ? "active" : ""}" data-name="${p.name}">
-      <span class="p-flag">${p.flag}</span>
+      <span class="p-flag">${p.name[0]}</span>
       <span><span class="p-name">${p.name}</span><br><span class="p-origin">${p.origin}</span></span>
     </button>`).join("");
 }
@@ -1049,7 +1105,7 @@ document.getElementById("personaRow").addEventListener("click", (e) => {
 function renderMissions() {
   const sel = document.getElementById("missionSelect");
   sel.innerHTML = `<option value="">Pas de mission — conversation ouverte</option>` +
-    state.scenario.missions.map((m) => `<option value="${m.replace(/"/g, "&quot;")}">🎯 ${m}</option>`).join("");
+    state.scenario.missions.map((m) => `<option value="${m.replace(/"/g, "&quot;")}">${m}</option>`).join("");
 }
 
 document.getElementById("langRow").addEventListener("click", (e) => {
@@ -1116,13 +1172,13 @@ async function startSession(opts = {}) {
   const focusLine = document.getElementById("drillFocus");
   focusLine.hidden = !state.targetErrors.length;
   if (state.targetErrors.length) {
-    focusLine.textContent = "🩹 " + state.targetErrors.map((e) => e.pattern).join(" · ");
+    focusLine.textContent = "" + state.targetErrors.map((e) => e.pattern).join(" · ");
     focusLine.title = state.targetErrors.map((e) => `${e.pattern} → ${e.tip}`).join("\n");
   }
   // La reconnaissance écoute dans la langue (et la variante régionale) de l'interlocuteur
   if (recognition) recognition.lang = state.persona?.lang || (state.lang === "en" ? "en-US" : state.lang);
 
-  document.getElementById("chatScenario").textContent = `${state.scenario.emoji} ${state.scenario.label}`;
+  document.getElementById("chatScenario").textContent = state.scenario.label;
   document.getElementById("chatLevel").textContent = state.level;
   const pc = document.getElementById("chatPersona");
   pc.hidden = !state.persona;
@@ -1130,7 +1186,7 @@ async function startSession(opts = {}) {
   const mc = document.getElementById("missionChip");
   mc.hidden = !state.mission;
   mc.classList.remove("done");
-  if (state.mission) mc.textContent = "🎯 " + state.mission;
+  if (state.mission) mc.textContent = state.mission;
   document.getElementById("chatScroll").innerHTML = "";
   document.getElementById("callToasts").innerHTML = "";
   document.getElementById("callCaption").textContent = "";
@@ -1153,7 +1209,7 @@ function addBubble(role, text, extras = {}) {
     const replay = document.createElement("button");
     replay.className = "replay";
     replay.title = "Réécouter";
-    replay.textContent = "🔊";
+    replay.innerHTML = ico("speaker");
     replay.onclick = () => speak(text);
     bubble.appendChild(replay);
   }
@@ -1186,11 +1242,11 @@ function addBubble(role, text, extras = {}) {
   if (extras.nativeVersion) {
     const nv = document.createElement("div");
     nv.className = "native-version";
-    nv.textContent = "🗣 Un natif dirait : « " + extras.nativeVersion + " » ";
+    nv.textContent = "Un natif dirait : « " + extras.nativeVersion + " » ";
     // Répéter la tournure native quand TU le décides — sans que la conversation s'arrête
     const rep = document.createElement("button");
     rep.className = "replay";
-    rep.textContent = "🔁 répéter";
+    rep.textContent = "Répéter";
     rep.title = "Écouter la phrase puis la répéter au micro";
     const status = document.createElement("span");
     status.className = "rr-status";
@@ -1201,7 +1257,7 @@ function addBubble(role, text, extras = {}) {
   if (extras.coachNote) {
     const cn = document.createElement("div");
     cn.className = "coach-note";
-    cn.textContent = "💡 " + extras.coachNote;
+    cn.textContent = extras.coachNote;
     msg.appendChild(cn);
   }
   if (extras.vocab?.length) {
@@ -1268,8 +1324,8 @@ async function sendTurn(userText, opts = {}) {
     typing.remove();
     if (!res.ok) {
       if (res.status === 401) openSettings(data.error);
-      addBubble("ai", "⚠️ " + (data.error || "Erreur serveur"));
-      setCallState("", "⚠️ " + (data.error || "Erreur serveur") + " — touche l'avatar pour réessayer");
+      addBubble("ai", (data.error || "Erreur serveur"));
+      setCallState("", (data.error || "Erreur serveur") + " — touche l'avatar pour réessayer");
       return;
     }
     if (!opts.hidden) checkTargetTerms(userText);
@@ -1282,8 +1338,8 @@ async function sendTurn(userText, opts = {}) {
     });
   } catch (err) {
     typing.remove();
-    addBubble("ai", "⚠️ Connexion impossible : " + err.message);
-    setCallState("", "⚠️ Connexion impossible : " + err.message + " — vérifie que le PC est allumé, puis touche l'avatar");
+    addBubble("ai", "Connexion impossible : " + err.message);
+    setCallState("", "Connexion impossible : " + err.message + " — vérifie que le PC est allumé, puis touche l'avatar");
   } finally {
     state.busy = false;
   }
@@ -1306,11 +1362,11 @@ async function runCoach(post, userBubble, historyEntry) {
       state.missionDone = true;
       const mc = document.getElementById("missionChip");
       mc.classList.add("done");
-      mc.textContent = "✅ Mission accomplie !";
+      mc.textContent = "Mission accomplie !";
       const scroll = document.getElementById("chatScroll");
       const banner = document.createElement("div");
       banner.className = "mission-banner";
-      banner.textContent = "🎉 Mission accomplie !";
+      banner.textContent = "Mission accomplie !";
       scroll.appendChild(banner);
       scroll.scrollTop = scroll.scrollHeight;
     }
@@ -1370,7 +1426,7 @@ async function endSession() {
   }
 
   const modal = document.getElementById("debriefModal");
-  document.getElementById("debriefContent").innerHTML = `<h2>📋 Débrief en préparation…</h2><p class="muted">Analyse de ta session en cours, quelques secondes…</p>`;
+  document.getElementById("debriefContent").innerHTML = `<h2>Débrief en préparation…</h2><p class="muted">Analyse de ta session en cours, quelques secondes…</p>`;
   modal.hidden = false;
 
   try {
@@ -1396,7 +1452,7 @@ async function endSession() {
     saveSession(data.debrief);
   } catch (err) {
     document.getElementById("debriefContent").innerHTML =
-      `<h2>📋 Débrief indisponible</h2><p class="muted">${err.message}</p>`;
+      `<h2>Débrief indisponible</h2><p class="muted">${err.message}</p>`;
     saveSession(null);
   }
 }
@@ -1405,7 +1461,7 @@ function renderDebrief(d) {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
   const root = document.getElementById("debriefContent");
   root.innerHTML = "";
-  root.appendChild(el("h2", null, "📋 Débrief de session"));
+  root.appendChild(el("h2", null, "Débrief de session"));
   root.appendChild(el("div", "cefr-big", d.cefrEstimate));
   root.appendChild(el("p", null, d.summary));
 
@@ -1416,23 +1472,23 @@ function renderDebrief(d) {
     items.forEach((it) => ul.appendChild(render(it)));
     root.appendChild(ul);
   };
-  section("💪 Points forts", d.strengths, (s) => el("li", null, s));
-  section("🎯 À travailler", d.improvements, (s) => el("li", null, s));
+  section("Points forts", d.strengths, (s) => el("li", null, s));
+  section("À travailler", d.improvements, (s) => el("li", null, s));
 
   if (d.nativeUpgrades?.length) {
-    root.appendChild(el("h3", null, "🗣 Comme un natif — atelier de répétition"));
-    root.appendChild(el("p", "muted", "Le moment idéal pour ancrer les tournures : écoute chaque phrase (🔊) puis répète-la au micro (🎤) — l'appli vérifie."));
+    root.appendChild(el("h3", null, "Comme un natif — atelier de répétition"));
+    root.appendChild(el("p", "muted", "Le moment idéal pour ancrer les tournures : écoute chaque phrase puis répète-la au micro — l'appli vérifie."));
     for (const u of d.nativeUpgrades) {
       root.appendChild(buildRepeatRow(u.better, "au lieu de : " + u.original));
     }
   }
   if (d.recurringErrors?.length) {
-    root.appendChild(el("h3", null, "🩹 Erreurs à retravailler (ajoutées à ton journal)"));
+    root.appendChild(el("h3", null, "Erreurs à retravailler (ajoutées à ton journal)"));
     const ul = el("ul");
     for (const r of d.recurringErrors) ul.appendChild(el("li", null, `${r.pattern} — ${r.advice}`));
     root.appendChild(ul);
   }
-  section("🧭 Pour la suite", d.nextSteps, (s) => el("li", null, s));
+  section("Pour la suite", d.nextSteps, (s) => el("li", null, s));
 }
 
 document.getElementById("debriefCloseBtn").addEventListener("click", () => {
@@ -1521,7 +1577,7 @@ function renderStreak() {
   const today = new Date().toDateString();
   const yesterday = new Date(Date.now() - 86400000).toDateString();
   const active = data.last === today || data.last === yesterday;
-  document.getElementById("streakChip").textContent = "🔥 " + (active ? data.count : 0);
+  document.getElementById("streakChip").innerHTML = ico("flame") + (active ? data.count : 0);
 }
 
 function dueVocab() {
@@ -1542,7 +1598,7 @@ function renderVocab() {
   const vocab = store.get("vocab", []);
   const list = document.getElementById("vocabList");
   if (!vocab.length) {
-    list.innerHTML = `<div class="empty-state">Ta base de vocabulaire se remplit automatiquement pendant les conversations.<br>Lance une première session ! 🎤</div>`;
+    list.innerHTML = `<div class="empty-state">Ta base de vocabulaire se remplit automatiquement pendant les conversations.<br>Lance une première session.</div>`;
     return;
   }
   const byContext = {};
@@ -1572,10 +1628,10 @@ function renderReviewPanel() {
   const panel = document.getElementById("reviewPanel");
   state.reviewQueue = dueVocab();
   if (!state.reviewQueue.length) {
-    panel.innerHTML = `<h2>🧠 Révision espacée</h2><div class="empty-state">Rien à réviser pour l'instant — tout est à jour ! ✨</div>`;
+    panel.innerHTML = `<h2>Révision espacée</h2><div class="empty-state">Rien à réviser pour l'instant — tout est à jour.</div>`;
     return;
   }
-  panel.innerHTML = `<h2>🧠 Révision espacée <span class="muted">— ${state.reviewQueue.length} mot(s) à réviser</span></h2>`;
+  panel.innerHTML = `<h2>Révision espacée <span class="muted">— ${state.reviewQueue.length} mot(s) à réviser</span></h2>`;
   showReviewCard(panel);
 }
 
@@ -1602,7 +1658,7 @@ function showReviewCard(panel) {
   const actions = card.querySelector(".review-actions");
   const revealBtn = document.createElement("button");
   revealBtn.className = "rv-btn";
-  revealBtn.textContent = "👁 Voir la réponse";
+  revealBtn.textContent = "Voir la réponse";
   revealBtn.onclick = () => {
     card.querySelector(".rc-answer").hidden = false;
     card.querySelector(".rc-example").hidden = false;
@@ -1641,7 +1697,7 @@ function renderProgress() {
   const sessions = store.get("sessions", []);
   const root = document.getElementById("progressContent");
   if (!sessions.length) {
-    root.innerHTML = `<div class="panel"><div class="empty-state">Tes statistiques apparaîtront après ta première session. 🎤</div></div>`;
+    root.innerHTML = `<div class="panel"><div class="empty-state">Tes statistiques apparaîtront après ta première session.</div></div>`;
     return;
   }
   const totalTurns = sessions.reduce((a, s) => a + s.turns, 0);
@@ -1682,8 +1738,8 @@ function renderProgress() {
     row.innerHTML = `<span class="s-date">${d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span>
       <span class="s-scen"></span>
       <span class="muted">${s.turns} tours · ${s.errors} corr.</span>
-      <span class="s-cefr">${s.cefr || ""}</span>${s.messages?.length ? '<span class="muted">📜</span>' : ""}`;
-    row.querySelector(".s-scen").textContent = `${s.lang && s.lang !== "en" ? LANGS[s.lang]?.flag + " " : ""}${s.emoji} ${s.scenario}${s.persona ? " · " + s.persona : ""}${s.missionDone ? " · 🎯✓" : ""}`;
+      <span class="s-cefr">${s.cefr || ""}</span>${s.messages?.length ? '<span class="muted">' + ico("doctext") + '</span>' : ""}`;
+    row.querySelector(".s-scen").textContent = `${s.lang && s.lang !== "en" ? s.lang.toUpperCase() + " · " : ""}${s.scenario}${s.persona ? " · " + s.persona : ""}${s.missionDone ? " · mission \u2713" : ""}`;
     if (s.messages?.length) row.onclick = () => openTranscript(s);
     rows.appendChild(row);
   }
@@ -1696,11 +1752,11 @@ function openTranscript(session) {
   root.innerHTML = "";
   const h2 = document.createElement("h2");
   const d = new Date(session.date);
-  h2.textContent = `📜 ${session.emoji} ${session.scenario} — ${d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}`;
+  h2.textContent = `${session.scenario} — ${d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}`;
   root.appendChild(h2);
   const sub = document.createElement("p");
   sub.className = "muted";
-  sub.textContent = `${session.persona ? session.persona + " · " : ""}Niveau ${session.level}${session.mission ? " · 🎯 " + session.mission : ""}${session.cefr ? " · estimé " + session.cefr : ""}`;
+  sub.textContent = `${session.persona ? session.persona + " · " : ""}Niveau ${session.level}${session.mission ? " · " + session.mission : ""}${session.cefr ? " · estimé " + session.cefr : ""}`;
   root.appendChild(sub);
 
   const wrap = document.createElement("div");
@@ -1715,7 +1771,7 @@ function openTranscript(session) {
     if (m.role === "assistant") {
       const replay = document.createElement("button");
       replay.className = "replay";
-      replay.textContent = " 🔊";
+      replay.innerHTML = ico("speaker");
       replay.title = "Réécouter";
       replay.onclick = () => speak(m.text);
       div.appendChild(replay);
@@ -1734,7 +1790,7 @@ function openTranscript(session) {
     if (m.native) {
       const nv = document.createElement("div");
       nv.className = "t-native";
-      nv.textContent = "🗣 " + m.native;
+      nv.textContent = "Version native : " + m.native;
       div.appendChild(nv);
     }
     wrap.appendChild(div);
@@ -1761,14 +1817,14 @@ function renderProgram() {
     const placedLevel = placement ? (placement.level.match(/^[ABC][12]/) || [])[0] : null;
     root.innerHTML = `
       <section class="panel">
-        <h2>🎓 Mon parcours de progression</h2>
+        <h2>Mon parcours de progression</h2>
         <p class="muted">Un programme d'étapes sur mesure, du niveau où tu es vers le niveau que tu vises — contextes variés, missions concrètes, difficulté croissante. Chaque étape est une conversation de 10-15 minutes.</p>
         <div class="placement-box">
           ${placement
-            ? `<span>📊 Niveau évalué : <b>${placement.level}</b> <span class="muted">(test du ${new Date(placement.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })})</span></span>
+            ? `<span>Niveau évalué : <b>${placement.level}</b> <span class="muted">(test du ${new Date(placement.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })})</span></span>
                <button class="ghost-btn" id="placementBtn" style="width:auto;margin:0">Repasser le test</button>`
             : `<span>Tu ne connais pas ton niveau réel ? Passe le <b>test de niveau</b> : ~10 échanges avec un évaluateur qui monte en difficulté, et ton niveau de départ se règle tout seul.</span>
-               <button class="cta small" id="placementBtn" style="margin:0">📊 Passer le test (~10 min)</button>`}
+               <button class="cta small" id="placementBtn" style="margin:0">Passer le test (~10 min)</button>`}
         </div>
         <div class="program-form-row">
           <div>
@@ -1796,7 +1852,7 @@ function renderProgram() {
             <input type="text" id="progPriorities" class="mission-select" placeholder="ex : entretiens, réunions clients…">
           </div>
         </div>
-        <button class="cta" id="progGenBtn" style="margin-top:16px">✨ Générer mon parcours</button>
+        <button class="cta" id="progGenBtn" style="margin-top:16px">Générer mon parcours</button>
         <p class="error-text" id="progError"></p>
       </section>`;
     document.getElementById("progGenBtn").addEventListener("click", generateProgram);
@@ -1847,7 +1903,7 @@ function renderProgram() {
 
   root.innerHTML = `
     <div class="program-header">
-      <h2>🎓 ${program.title}</h2>
+      <h2>${program.title}</h2>
       <button class="ghost-btn" id="progResetBtn" style="width:auto;margin:0">Nouveau parcours</button>
     </div>
 
@@ -1861,9 +1917,9 @@ function renderProgram() {
         ? "La jauge avancera avec ton niveau réellement démontré en session (mesuré à chaque débrief)."
         : `Niveau mesuré sur tes ${nbMeasures} dernières sessions — c'est ta production réelle qui fait avancer la jauge, pas le nombre de séances.`}</p>
       <div class="gauge-stats">
-        <span>🏁 ${done} / ${total} étapes</span>
-        <span>⏱ ${fmtH(remainingMin)} de conversation restantes (sur ${fmtH(totalMin)})</span>
-        <span>🗓 ${remainingSteps ? `fin estimée le <b>${endStr}</b>` : "parcours terminé 🎉"}</span>
+        <span>${ico("flag")} ${done} / ${total} étapes</span>
+        <span>${ico("clock")} ${fmtH(remainingMin)} de conversation restantes (sur ${fmtH(totalMin)})</span>
+        <span>${ico("calendar")} ${remainingSteps ? `fin estimée le <b>${endStr}</b>` : "parcours terminé"}</span>
       </div>
       <div class="gauge-rhythm">
         <label>Mon rythme :</label>
@@ -1890,9 +1946,9 @@ function renderProgram() {
     div.innerHTML = `
       <span class="ps-num">${program.completed[i] ? "✓" : i + 1}</span>
       <div class="ps-body">
-        <div class="ps-title">${scen.emoji} <span></span> <span class="lvl-chip">${step.level}</span> <span class="muted" style="font-weight:400">⏱ ${step.durationMin || 12} min</span></div>
-        <div class="ps-meta">🎯 <span></span></div>
-        <div class="ps-focus">📌 Point travaillé : <span></span></div>
+        <div class="ps-title"><span></span> <span class="lvl-chip">${step.level}</span> <span class="muted" style="font-weight:400">${ico("clock")} ${step.durationMin || 12} min</span></div>
+        <div class="ps-meta">${ico("target")} <span></span></div>
+        <div class="ps-focus">${ico("pin")} Point travaillé : <span></span></div>
       </div>
       <button class="cta small">${program.completed[i] ? "Refaire" : "Démarrer"}</button>`;
     div.querySelector(".ps-title span:not(.lvl-chip)").textContent = step.title;
@@ -1919,7 +1975,7 @@ async function generateProgram() {
     return;
   }
   btn.disabled = true;
-  btn.textContent = "⏳ Génération du parcours (30 s environ)…";
+  btn.textContent = "Génération du parcours (30 s environ)…";
   err.textContent = "";
   try {
     const res = await api("/api/program", {
@@ -1946,7 +2002,7 @@ async function generateProgram() {
   } catch (e) {
     err.textContent = e.message;
     btn.disabled = false;
-    btn.textContent = "✨ Générer mon parcours";
+    btn.textContent = "Générer mon parcours";
   }
 }
 
@@ -1988,7 +2044,7 @@ function renderErrors() {
 document.getElementById("drillBtn").addEventListener("click", async () => {
   const btn = document.getElementById("drillBtn");
   btn.disabled = true;
-  btn.textContent = "⏳ Préparation de ta session sur mesure…";
+  btn.textContent = "Préparation de ta session sur mesure…";
   try {
     // Vocabulaire fragile : mots retombés en boîte 0-1 lors des révisions
     const weakVocab = store.get("vocab", [])
@@ -2015,7 +2071,7 @@ document.getElementById("drillBtn").addEventListener("click", async () => {
     startSession({ drill: true, mission: "" });
   } finally {
     btn.disabled = false;
-    btn.textContent = "🎯 Session ciblée sur mes erreurs";
+    btn.textContent = "Session ciblée sur mes erreurs";
   }
 });
 
@@ -2039,7 +2095,7 @@ function renderPhrasebook() {
     const btn = document.createElement("button");
     btn.className = "cta";
     btn.style.marginTop = "14px";
-    btn.textContent = `✨ Générer les phrases de base — ${SCENARIOS.find((s) => s.id === pbScenarioId)?.label} (${LANGS[state.lang].label})`;
+    btn.textContent = `Générer les phrases de base — ${SCENARIOS.find((s) => s.id === pbScenarioId)?.label} (${LANGS[state.lang].label})`;
     btn.onclick = () => generatePhrasebook(btn);
     root.appendChild(btn);
     renderBlocks(root, key); // les blocs vivent leur vie, avec ou sans les phrases
@@ -2058,7 +2114,7 @@ function renderPhrasebook() {
   const refresh = document.createElement("button");
   refresh.className = "ghost-btn";
   refresh.style.width = "auto";
-  refresh.textContent = "♻️ Régénérer cette bibliothèque";
+  refresh.textContent = "Régénérer cette bibliothèque";
   refresh.onclick = () => generatePhrasebook(refresh);
   root.appendChild(refresh);
 
@@ -2070,7 +2126,7 @@ function renderBlocks(root, key) {
   const h = document.createElement("h3");
   h.className = "plan-h3";
   h.style.marginTop = "26px";
-  h.textContent = "🧱 Blocs structurés — dérouler une idée complète (1 à 3 min)";
+  h.textContent = "Blocs structurés — dérouler une idée complète (1 à 3 min)";
   root.appendChild(h);
 
   const cache = store.get("blocks", {});
@@ -2078,7 +2134,7 @@ function renderBlocks(root, key) {
   if (!entry) {
     const btn = document.createElement("button");
     btn.className = "cta small";
-    btn.textContent = "✨ Générer les blocs de ce contexte (pitchs, réponses structurées…)";
+    btn.textContent = "Générer les blocs de ce contexte (pitchs, réponses structurées…)";
     btn.onclick = () => generateBlocks(btn, key);
     root.appendChild(btn);
     return;
@@ -2090,8 +2146,8 @@ function renderBlocks(root, key) {
     const head = document.createElement("div");
     head.className = "bc-head";
     head.innerHTML = `<b></b> <span class="lvl-chip"></span>`;
-    head.querySelector("b").textContent = "🧱 " + block.title;
-    head.querySelector(".lvl-chip").textContent = "⏱ " + block.targetDuration;
+    head.querySelector("b").textContent = block.title;
+    head.querySelector(".lvl-chip").textContent = block.targetDuration;
     card.appendChild(head);
     const goal = document.createElement("p");
     goal.className = "muted";
@@ -2114,23 +2170,23 @@ function renderBlocks(root, key) {
     if (block.tips?.length) {
       const tips = document.createElement("p");
       tips.className = "rr-usage";
-      tips.textContent = "💡 " + block.tips.join(" · ");
+      tips.textContent = block.tips.join(" · ");
       card.appendChild(tips);
     }
     const actions = document.createElement("div");
     actions.className = "bc-actions";
     const listen = document.createElement("button");
     listen.className = "rv-btn";
-    listen.textContent = "🔊 Écouter le modèle";
+    listen.innerHTML = ico("speaker") + " Écouter le modèle";
     listen.onclick = () => speak(block.parts.map((p) => p.text).join(" "));
     const recite = document.createElement("button");
     recite.className = "cta small";
     recite.style.margin = "0";
-    recite.textContent = "🎙️ Réciter et être évalué";
+    recite.innerHTML = ico("mic") + " Réciter et être évalué";
     recite.onclick = () => openBlockRecital(block);
     const converse = document.createElement("button");
     converse.className = "rv-btn know";
-    converse.textContent = "💬 En conversation";
+    converse.innerHTML = ico("chat") + " En conversation";
     converse.title = "Dérouler ce bloc face à un interlocuteur qui réagit";
     converse.onclick = () => {
       const scen = SCENARIOS.find((s) => s.id === pbScenarioId) || state.scenario;
@@ -2146,7 +2202,7 @@ function renderBlocks(root, key) {
   const refresh = document.createElement("button");
   refresh.className = "ghost-btn";
   refresh.style.width = "auto";
-  refresh.textContent = "♻️ Régénérer les blocs";
+  refresh.textContent = "Régénérer les blocs";
   refresh.onclick = () => generateBlocks(refresh, key);
   root.appendChild(refresh);
 }
@@ -2154,7 +2210,7 @@ function renderBlocks(root, key) {
 async function generateBlocks(btn, key) {
   const scen = SCENARIOS.find((s) => s.id === pbScenarioId);
   btn.disabled = true;
-  btn.textContent = "⏳ Génération (~20 s)…";
+  btn.textContent = "Génération (~20 s)…";
   try {
     const res = await api("/api/blocks", {
       method: "POST",
@@ -2174,7 +2230,7 @@ async function generateBlocks(btn, key) {
     renderPhrasebook();
   } catch (e) {
     btn.disabled = false;
-    btn.textContent = "⚠️ " + e.message + " — réessayer";
+    btn.textContent = e.message + " — réessayer";
   }
 }
 
@@ -2188,7 +2244,7 @@ document.getElementById("pbScenarios").addEventListener("click", (e) => {
 async function generatePhrasebook(btn) {
   const scen = SCENARIOS.find((s) => s.id === pbScenarioId);
   btn.disabled = true;
-  btn.textContent = "⏳ Génération (~20 s)…";
+  btn.textContent = "Génération (~20 s)…";
   try {
     const res = await api("/api/phrasebook", {
       method: "POST",
@@ -2208,7 +2264,7 @@ async function generatePhrasebook(btn) {
     renderPhrasebook();
   } catch (e) {
     btn.disabled = false;
-    btn.textContent = "⚠️ " + e.message + " — réessayer";
+    btn.textContent = e.message + " — réessayer";
   }
 }
 
@@ -2218,7 +2274,7 @@ function openBlockRecital(block) {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
   const root = document.getElementById("blockContent");
   root.innerHTML = "";
-  root.appendChild(el("h2", null, "🎙️ " + block.title));
+  root.appendChild(el("h2", null, block.title));
   root.appendChild(el("p", "muted", `Déroule ton monologue (${block.targetDuration}) en suivant la trame ci-dessous, puis clique sur Terminer pour l'évaluation. Les [crochets] sont à remplacer par tes infos.`));
 
   const guide = el("div", "block-guide");
@@ -2235,9 +2291,9 @@ function openBlockRecital(block) {
   root.appendChild(live);
 
   const actions = el("div", "review-actions");
-  const startBtn = el("button", "cta small", "🎤 Commencer");
+  const startBtn = el("button", "cta small", "Commencer");
   startBtn.style.margin = "0";
-  const doneBtn = el("button", "rv-btn know", "✅ Terminer → évaluation");
+  const doneBtn = el("button", "rv-btn know", "Terminer et évaluer");
   doneBtn.disabled = true;
   actions.append(startBtn, doneBtn);
   root.appendChild(actions);
@@ -2248,7 +2304,7 @@ function openBlockRecital(block) {
       recognition.lang = ({ en: "en-US", es: "es-ES", de: "de-DE", it: "it-IT" }[state.lang] || "en-US");
     }
     state.blockCapture = { transcript: "" };
-    live.textContent = "🎤 Je t'écoute — déroule ton monologue…";
+    live.textContent = "Je t'écoute — déroule ton monologue…";
     startBtn.disabled = true;
     doneBtn.disabled = false;
     startListening();
@@ -2260,11 +2316,11 @@ function openBlockRecital(block) {
     stopListening();
     doneBtn.disabled = true;
     if (!transcript.trim()) {
-      live.textContent = "⚠️ Rien capté — réessaie en parlant après avoir cliqué sur Commencer.";
+      live.textContent = "Rien capté — réessaie en parlant après avoir cliqué sur Commencer.";
       startBtn.disabled = false;
       return;
     }
-    live.textContent = "⏳ Évaluation en cours…";
+    live.textContent = "Évaluation en cours…";
     try {
       const res = await api("/api/blockeval", {
         method: "POST",
@@ -2281,7 +2337,7 @@ function openBlockRecital(block) {
       if (!res.ok) throw new Error(data.error || "Erreur serveur");
       renderBlockEval(root, block, data.eval);
     } catch (e) {
-      live.textContent = "⚠️ " + e.message;
+      live.textContent = e.message;
       startBtn.disabled = false;
     }
   };
@@ -2292,14 +2348,14 @@ function openBlockRecital(block) {
 function renderBlockEval(root, block, ev) {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
   root.innerHTML = "";
-  root.appendChild(el("h2", null, "📋 " + block.title + " — évaluation"));
+  root.appendChild(el("h2", null, block.title + " — évaluation"));
   root.appendChild(el("div", "cefr-big", ev.score + " / 100"));
   root.appendChild(el("p", null, ev.verdict));
 
-  root.appendChild(el("h3", "plan-h3", "🧱 Couverture de la trame"));
+  root.appendChild(el("h3", "plan-h3", "Couverture de la trame"));
   for (const c of ev.coverage || []) {
     const row = el("div", "plan-row" + (c.covered ? " covered" : " missed"));
-    row.appendChild(el("b", null, (c.covered ? "✅ " : "❌ ") + c.label));
+    row.appendChild(el("b", null, (c.covered ? "\u2713 " : "\u2715 ") + c.label));
     row.appendChild(el("div", "muted", c.comment));
     root.appendChild(row);
   }
@@ -2311,16 +2367,16 @@ function renderBlockEval(root, block, ev) {
     for (const s of items) { const li = el("li", null, s); ul.appendChild(li); }
     root.appendChild(ul);
   };
-  section("💪 Points forts", ev.strengths);
-  section("🎯 À travailler", ev.improvements);
+  section("Points forts", ev.strengths);
+  section("À travailler", ev.improvements);
 
   if (ev.nativeUpgrades?.length) {
-    root.appendChild(el("h3", "plan-h3", "🗣 Comme un natif — répète pour ancrer"));
+    root.appendChild(el("h3", "plan-h3", "Comme un natif — répète pour ancrer"));
     for (const u of ev.nativeUpgrades) {
       root.appendChild(buildRepeatRow(u.better, "au lieu de : " + u.original));
     }
   }
-  const retry = el("button", "cta small", "🔁 Refaire une tentative");
+  const retry = el("button", "cta small", "Refaire une tentative");
   retry.style.marginTop = "14px";
   retry.onclick = () => openBlockRecital(block);
   root.appendChild(retry);
@@ -2342,14 +2398,14 @@ function showDrillBriefing(plan) {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
   const root = document.getElementById("planContent");
   root.innerHTML = "";
-  root.appendChild(el("h2", null, "🎯 " + plan.title));
+  root.appendChild(el("h2", null, plan.title));
   root.appendChild(el("p", "muted", plan.focusSummary));
 
   const scen = SCENARIOS.find((s) => s.id === plan.scenarioId);
-  root.appendChild(el("p", null, `${scen?.emoji || "💬"} ${scen?.label || ""} — 🎯 ${plan.mission}`));
+  root.appendChild(el("p", null, `${scen?.label || ""} — ${plan.mission}`));
 
   if (plan.targetErrors?.length) {
-    root.appendChild(el("h3", "plan-h3", "🩹 Tes erreurs dans le viseur"));
+    root.appendChild(el("h3", "plan-h3", "Tes erreurs dans le viseur"));
     for (const e of plan.targetErrors) {
       const row = el("div", "plan-row");
       row.appendChild(el("b", null, e.pattern));
@@ -2357,7 +2413,7 @@ function showDrillBriefing(plan) {
       root.appendChild(row);
     }
   }
-  root.appendChild(el("h3", "plan-h3", "💬 Les termes à placer (coche-les en les prononçant)"));
+  root.appendChild(el("h3", "plan-h3", "Les termes à placer (coche-les en les prononçant)"));
   for (const t of plan.targetTerms || []) {
     const row = el("div", "plan-row");
     row.appendChild(el("b", null, t.term));
@@ -2397,16 +2453,16 @@ function openSettings(errorMsg = "") {
       : "Aucune clé API configurée — colle ta clé Anthropic ci-dessous.";
     const labels = { elevenlabs: "✓ ElevenLabs actif", openai: "✓ OpenAI actif", edge: "(actuellement : voix Edge gratuites)" };
     document.getElementById("ttsProviderInfo").textContent = s.premiumIssue === "quota"
-      ? "⚠️ Clé OK mais AUCUN CRÉDIT sur le compte — ajoute du crédit (Billing), les voix Edge sont utilisées en attendant"
+      ? "Clé OK mais AUCUN CRÉDIT sur le compte — ajoute du crédit (Billing), les voix Edge sont utilisées en attendant"
       : s.premiumIssue
-        ? "⚠️ Fournisseur premium en erreur — voix Edge utilisées en attendant"
+        ? "Fournisseur premium en erreur — voix Edge utilisées en attendant"
         : (labels[s.ttsProvider] || "");
   }).catch(() => {});
   loadVoices();
   document.getElementById("pauseSelect").value = String(state.pauseMs);
   document.getElementById("accentToggle").checked = store.get("personaAccent", true);
   const v = pickVoice();
-  document.getElementById("voiceInfo").textContent = v ? `Voix actuelle : ${v.name}` : "⚠️ Aucune voix anglaise détectée";
+  document.getElementById("voiceInfo").textContent = v ? `Voix actuelle : ${v.name}` : "Aucune voix anglaise détectée";
 
   // Accès mobile : URL du tunnel + QR code (visible uniquement depuis le PC)
   api("/api/tunnel").then((r) => r.json()).then((d) => {
@@ -2422,7 +2478,7 @@ function openSettings(errorMsg = "") {
 
 document.getElementById("voiceTestBtn").addEventListener("click", () => {
   const v = pickVoice();
-  document.getElementById("voiceInfo").textContent = v ? `Voix actuelle : ${v.name}` : "⚠️ Aucune voix anglaise détectée";
+  document.getElementById("voiceInfo").textContent = v ? `Voix actuelle : ${v.name}` : "Aucune voix anglaise détectée";
   speak("Hello! Can you hear me clearly? This is how I will sound during our conversations.");
 });
 
