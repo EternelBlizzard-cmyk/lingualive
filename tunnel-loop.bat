@@ -5,5 +5,5 @@ rem l'appli (Reglages > Sur le telephone) ou via start-tunnel.bat.
 cd /d "%~dp0"
 :loop
 "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:3100 --logfile "%~dp0tunnel.log"
-timeout /t 5 /nobreak >nul
+ping -n 6 127.0.0.1 >nul
 goto loop

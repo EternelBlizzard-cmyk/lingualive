@@ -4,6 +4,6 @@ rem Lance en arriere-plan par lingualive-autostart.vbs — ne pas fermer.
 cd /d "%~dp0"
 :loop
 node server.js >> server.log 2>> server-err.log
-echo [%date% %time%] serveur arrete, relance dans 3 s... >> server-err.log
-timeout /t 3 /nobreak >nul
+echo [%date% %time%] serveur arrete, relance dans 5 s... >> server-err.log
+ping -n 6 127.0.0.1 >nul
 goto loop
