@@ -488,6 +488,36 @@ const DEFAULT_TTS = { en: "en-US-AriaNeural", es: "es-ES-ElviraNeural", de: "de-
 
 let speakGuard = null;
 
+/* ── Repli voix ──
+   Quand le serveur ne sait pas produire d'audio (clé absente, fournisseur qui
+   refuse les serveurs...), inutile de refaire l'aller-retour à chaque phrase :
+   on bascule sur la voix du navigateur pour un moment, et on le DIT, au lieu
+   d'être muet sans explication. Le délai permet de récupérer tout seul si la
+   panne est réparée côté serveur. */
+const TTS_SKIP_MS = 10 * 60 * 1000;
+let ttsSkipUntil = 0;
+let ttsNoticeShown = false;
+
+function noteTtsFallback(detail) {
+  ttsSkipUntil = Date.now() + TTS_SKIP_MS;
+  const note = document.getElementById("ttsNote");
+  if (note) note.hidden = false;
+  if (ttsNoticeShown) return;
+  ttsNoticeShown = true;
+  const msg = "🔈 Voix de secours : le serveur n'a pas pu générer l'audio"
+    + (detail ? " (" + detail + ")" : "")
+    + ". La voix du navigateur prend le relais.";
+  addCallToast((t) => { t.textContent = msg; });
+  const scroll = document.getElementById("chatScroll");
+  if (scroll) {
+    const b = document.createElement("div");
+    b.className = "mission-banner tts-fallback";
+    b.textContent = msg;
+    scroll.appendChild(b);
+    scroll.scrollTop = scroll.scrollHeight;
+  }
+}
+
 async function speak(text, onend) {
   stopAudio();
   // La suite (réouverture du micro) ne doit JAMAIS dépendre du succès de l'audio :
@@ -506,14 +536,25 @@ async function speak(text, onend) {
     const voice = (state.inSession && state.persona && store.get("personaAccent", true) && state.persona.ttsVoice)
       ? state.persona.ttsVoice
       : (DEFAULT_TTS[state.lang] || "en-US-AriaNeural");
+    if (Date.now() < ttsSkipUntil) {
+      // voix serveur connue en panne : on ne perd pas une seconde par réplique
+      speakLocal(text, finish);
+      return;
+    }
     const res = await api("/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text, voice, level: state.level }),
     });
-    if (!res.ok) throw new Error("tts " + res.status);
+    if (!res.ok) {
+      let detail = "";
+      try { detail = ((await res.json()) || {}).error || ""; } catch {}
+      // le message serveur est prefixe ; on ne garde que la cause reelle
+      noteTtsFallback(detail.split(" : ").pop().slice(0, 90));
+      throw new Error("tts " + res.status);
+    }
     const blob = await res.blob();
-    if (!blob.size) throw new Error("audio vide");
+    if (!blob.size) { noteTtsFallback("audio vide"); throw new Error("audio vide"); }
     const url = URL.createObjectURL(blob);
     const audio = new Audio(url);
     currentAudio = audio;
