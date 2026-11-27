@@ -1,82 +1,60 @@
-/* General Sans (Fontshare, licence FFL — voir fonts/LICENCE-GeneralSans.txt).
-   Fichiers variables : une seule requete couvre toutes les graisses 200-700.
-   Deposes dans le projet et non charges depuis internet, sinon la PWA
-   perdrait sa police hors ligne. */
-@font-face {
-  font-family: "General Sans";
-  src: url("fonts/GeneralSans-Variable.woff2") format("woff2");
-  font-weight: 200 700; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "General Sans";
-  src: url("fonts/GeneralSans-VariableItalic.woff2") format("woff2");
-  font-weight: 200 700; font-style: italic; font-display: swap;
-}
+/* Pas de police embarquée : on prend celle du système, comme les applis Apple.
+   SF Pro sur iPhone et Mac, Segoe UI Variable sur Windows 11, Roboto sur Android.
+   Trois visages neutres, zéro téléchargement, affichage instantané.
+   Les fichiers General Sans restent dans fonts/ si on veut revenir en arrière. */
 
 :root {
-  /* Violet profond — direction artistique posée le 2026-08-08 (reference Senthora) */
-  --bg: #0a0713;
-  --bg2: #120c1e;
-  --panel: #191125;
-  --panel2: #231733;
-  --line: #2f2144;
-  --text: #f2ecff;
-  --muted: #9c8fb8;
-  --accent: #a78bfa;        /* lisible en texte ET utilisable en bordure */
-  --accent2: #e0a6ff;       /* fin des degrades */
-  --accent-deep: #7c3aed;   /* debut des degrades pleins */
-  --ok: #34d399;
-  --grammar: #fb7185;
-  --vocabulary: #fbbf24;
-  --register: #e879f9;
-  --structure: #38bdf8;
-  --radius: 20px;
-  --radius-sm: 14px;
-  /* Degrade signature : boutons pleins, jauges, titres */
-  --grad: linear-gradient(135deg, var(--accent-deep) 0%, #a855f7 55%, var(--accent2) 100%);
-  --glow: 0 10px 34px rgba(124, 58, 237, .38);
+  /* Épuré, inspiré des applis Apple (2026-11-27, remplace le violet d'août).
+     Principe : des gris neutres, UNE couleur d'accent, aucun dégradé décoratif.
+     La hiérarchie passe par la typographie et l'espace, pas par la couleur. */
+  --bg: #000000;            /* vrai noir : sur écran OLED le fond disparaît */
+  --bg2: #0b0b0d;
+  --panel: #1c1c1e;         /* gris surface */
+  --panel2: #2c2c2e;        /* gris surélevé */
+  --line: rgba(255, 255, 255, .13);
+  --text: #f5f5f7;
+  --muted: #98989d;
+  --accent: #0a84ff;        /* bleu système, seule couleur interactive */
+  --accent2: #0a84ff;
+  --accent-deep: #0a84ff;
+  --ok: #30d158;
+  --grammar: #ff453a;
+  --vocabulary: #ffd60a;
+  --register: #bf5af0;
+  --structure: #64d2ff;
+  --radius: 14px;
+  --radius-sm: 10px;
+  /* Gardées sous le même nom pour ne rien casser ailleurs : l'ancien dégradé
+     devient un aplat, et le halo devient invisible sans rendre les règles
+     illégales (une ombre « none » dans une liste casserait la déclaration). */
+  --grad: var(--accent);
+  --glow: 0 0 0 0 transparent;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 [hidden] { display: none !important; }
 
 body {
-  font-family: "General Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-  background:
-    radial-gradient(1100px 620px at 50% -12%, rgba(139, 92, 246, .26), transparent 62%),
-    radial-gradient(760px 520px at 92% 4%, rgba(232, 121, 249, .13), transparent 58%),
-    var(--bg);
-  background-attachment: fixed;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display",
+    "Segoe UI", Roboto, system-ui, sans-serif;
+  background: var(--bg);
   color: var(--text);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
-}
-/* Trame de points de la reference : purement decorative, derriere le contenu */
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background-image: radial-gradient(rgba(167, 139, 250, .5) 1px, transparent 1px);
-  background-size: 24px 24px;
-  -webkit-mask-image: radial-gradient(58% 42% at 72% 2%, #000 0%, transparent 72%);
-  mask-image: radial-gradient(58% 42% at 72% 2%, #000 0%, transparent 72%);
-  opacity: .45;
+  text-rendering: optimizeLegibility;
 }
 
 /* ── Barre supérieure ── */
 .topbar {
   display: flex; align-items: center; gap: 18px;
   padding: 12px 22px;
-  background: rgba(10, 7, 19, .72);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(167, 139, 250, .14);
+  background: rgba(0, 0, 0, .92);
+  border-bottom: 1px solid var(--line);
   position: sticky; top: 0; z-index: 50;
   flex-wrap: wrap;
 }
 .brand { font-size: 1.25rem; font-weight: 800; white-space: nowrap; letter-spacing: -.02em; }
-.brand em {
-  font-style: normal;
-  background: var(--grad);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
+.brand em { font-style: normal; color: var(--accent); }
 .tabs { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
 .tab {
   background: none; border: 1px solid transparent; color: var(--muted);
@@ -86,19 +64,19 @@ body::before {
 }
 .tab-ico { font-size: 1.05rem; line-height: 1; }
 .tab-txt { line-height: 1; }
-.tab:hover { color: var(--text); background: rgba(167, 139, 250, .1); }
+.tab:hover { color: var(--text); background: rgba(255, 255, 255, .1); }
 .tab.active {
   color: #fff; background: var(--grad); border-color: transparent;
-  box-shadow: 0 6px 18px rgba(124, 58, 237, .32); font-weight: 600;
+  box-shadow: none; font-weight: 600;
 }
 .badge {
-  background: var(--accent2); color: #2b0a3d; border-radius: 999px;
+  background: var(--accent); color: #fff; border-radius: 999px;
   font-size: 0.7rem; padding: 1px 7px; margin-left: 4px; font-weight: 800;
 }
 .topbar-right { display: flex; align-items: center; gap: 10px; }
 .streak {
-  font-size: 0.95rem; background: rgba(167, 139, 250, .1);
-  border: 1px solid rgba(167, 139, 250, .22); padding: 6px 14px; border-radius: 999px;
+  font-size: 0.95rem; background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .14); padding: 6px 14px; border-radius: 999px;
 }
 .icon-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; opacity: .8; }
 .icon-btn:hover { opacity: 1; }
@@ -110,9 +88,8 @@ body::before {
 .hero { text-align: left; margin: 20px 0 22px; }
 .greet { color: var(--muted); font-size: 0.98rem; margin-bottom: 2px; }
 .hero h1 {
-  font-size: 2.6rem; line-height: 1.1; font-weight: 800; letter-spacing: -.035em;
-  background: linear-gradient(120deg, #fff 10%, var(--accent) 60%, var(--accent2) 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-size: 2.4rem; line-height: 1.08; font-weight: 700;
+  letter-spacing: -.028em; color: var(--text);
 }
 .hero p { color: var(--muted); margin-top: 10px; max-width: 520px; line-height: 1.55; }
 
@@ -131,19 +108,16 @@ body::before {
   grid-template-columns: 48px 1fr 18px;
   grid-template-areas: "ico titre chev" "ico desc chev";
 }
-.scenario-card:hover {
-  border-color: rgba(167, 139, 250, .55);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
-}
+.scenario-card:hover { background: var(--panel2); }
 .scenario-card:hover::after { color: var(--accent); transform: translateX(3px); }
 .scenario-card.active {
   border-color: transparent;
-  background: linear-gradient(110deg, rgba(124, 58, 237, .34), var(--panel) 68%);
+  background: var(--panel2);
   box-shadow: 0 0 0 1px var(--accent), var(--glow);
 }
 .scenario-card .sc-emoji {
   grid-area: ico; font-size: 1.45rem; width: 48px; height: 48px; border-radius: var(--radius-sm);
-  background: rgba(167, 139, 250, .12); border: 1px solid rgba(167, 139, 250, .2);
+  background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .14);
   display: grid; place-items: center;
 }
 .scenario-card.active .sc-emoji { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .22); }
@@ -163,10 +137,10 @@ body::before {
 }
 .level-pill span { font-size: 0.78rem; color: var(--muted); }
 .level-pill strong { font-size: 1.1rem; }
-.level-pill:hover { border-color: rgba(167, 139, 250, .55); }
+.level-pill:hover { border-color: rgba(255, 255, 255, .14); }
 .level-pill.active {
   border-color: transparent;
-  background: linear-gradient(160deg, rgba(124, 58, 237, .34), var(--panel) 72%);
+  background: var(--panel2);
   box-shadow: 0 0 0 1px var(--accent), var(--glow);
 }
 
@@ -197,7 +171,7 @@ body::before {
   letter-spacing: -.01em; box-shadow: var(--glow);
   transition: transform .12s, box-shadow .18s, filter .18s;
 }
-.cta:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(124, 58, 237, .52); filter: brightness(1.07); }
+.cta:hover { filter: brightness(1.12); }
 .cta:disabled { opacity: .45; cursor: default; transform: none; box-shadow: none; filter: none; }
 .cta.small { width: auto; padding: 11px 22px; font-size: 0.92rem; margin-top: 14px; }
 /* L'action principale est en tete de l'ecran de configuration : elle a besoin
@@ -208,7 +182,7 @@ body::before {
   padding: 12px 18px; cursor: pointer; font-family: inherit; margin-top: 16px; width: 100%;
   transition: all .18s;
 }
-.ghost-btn:hover { color: var(--text); border-color: var(--accent); background: rgba(167, 139, 250, .08); }
+.ghost-btn:hover { color: var(--text); border-color: var(--accent); background: rgba(255, 255, 255, .08); }
 .mic-note { margin-top: 12px; color: var(--vocabulary); font-size: 0.88rem; text-align: center; }
 
 /* ── Conversation ── */
@@ -221,8 +195,8 @@ body::before {
 .chat-banner-info { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.95rem; }
 .lvl-chip { background: var(--grad); color: #fff; border-radius: 999px; padding: 3px 11px; font-size: 0.8rem; font-weight: 800; }
 .mission-chip {
-  font-size: 0.83rem; color: var(--text); background: rgba(167, 139, 250, .16);
-  border: 1px solid rgba(167, 139, 250, .5); border-radius: 999px; padding: 5px 13px;
+  font-size: 0.83rem; color: var(--text); background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; padding: 5px 13px;
 }
 .mission-chip.done { background: rgba(52, 211, 153, .14); border-color: var(--ok); }
 .end-btn {
@@ -268,7 +242,7 @@ body::before {
   border-radius: var(--radius-sm); padding: 8px 12px;
 }
 .coach-note {
-  font-size: 0.84rem; color: #ddc9ff; background: rgba(167, 139, 250, .12);
+  font-size: 0.84rem; color: var(--text); background: rgba(255, 255, 255, .07);
   border-radius: var(--radius-sm); padding: 8px 12px;
 }
 .vocab-inline { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -321,7 +295,7 @@ body::before {
   background: var(--panel2); color: var(--accent); font-size: 1.1rem; cursor: pointer;
   transition: all .18s;
 }
-.send-btn:hover { border-color: var(--accent); background: rgba(167, 139, 250, .12); }
+.send-btn:hover { border-color: var(--accent); background: rgba(255, 255, 255, .12); }
 
 /* ── Panneaux (vocab, progrès, erreurs) ── */
 .panel {
@@ -360,13 +334,12 @@ body::before {
 
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
 .stat-tile {
-  background: linear-gradient(165deg, rgba(124, 58, 237, .14), var(--panel) 65%);
+  background: var(--panel);
   border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; text-align: center;
 }
 .stat-tile .st-num {
-  font-size: 2rem; font-weight: 800; letter-spacing: -.02em;
-  background: linear-gradient(120deg, #fff, var(--accent2));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-size: 2rem; font-weight: 600; letter-spacing: -.02em; color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 .stat-tile .st-label { color: var(--muted); font-size: 0.83rem; margin-top: 4px; }
 
@@ -398,12 +371,12 @@ body::before {
 
 /* ── Modales ── */
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(6, 4, 12, .78); backdrop-filter: blur(6px);
+  position: fixed; inset: 0; background: rgba(6, 4, 12, .78);
   display: grid; place-items: center; z-index: 100; padding: 20px;
 }
 .modal {
   background: linear-gradient(170deg, var(--panel2), var(--bg2) 65%);
-  border: 1px solid var(--line); border-radius: 26px;
+  border: 1px solid var(--line); border-radius: 20px;
   padding: 28px; max-width: 620px; width: 100%; max-height: 86vh; overflow-y: auto;
   box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
 }
@@ -426,9 +399,8 @@ body::before {
 
 .debrief h2 { font-size: 1.25rem; }
 .debrief .cefr-big {
-  font-size: 2.8rem; font-weight: 800; text-align: center; margin: 10px 0; letter-spacing: -.03em;
-  background: linear-gradient(120deg, #fff 5%, var(--accent) 50%, var(--accent2) 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-size: 2.8rem; font-weight: 700; text-align: center; margin: 10px 0;
+  letter-spacing: -.03em; color: var(--accent);
 }
 .debrief h3 { font-size: 0.95rem; margin: 18px 0 8px; color: var(--accent); font-weight: 700; }
 .debrief ul { padding-left: 20px; display: flex; flex-direction: column; gap: 5px; font-size: 0.92rem; }
@@ -445,17 +417,17 @@ body::before {
   padding: 13px 15px; cursor: pointer; color: var(--text); font-family: inherit;
   display: flex; align-items: center; gap: 10px; text-align: left; transition: all .18s;
 }
-.persona-card:hover { border-color: rgba(167, 139, 250, .55); }
+.persona-card:hover { border-color: rgba(255, 255, 255, .14); }
 .persona-card.active {
   border-color: transparent;
-  background: linear-gradient(160deg, rgba(124, 58, 237, .34), var(--panel) 72%);
+  background: var(--panel2);
   box-shadow: 0 0 0 1px var(--accent), var(--glow);
 }
 .persona-card .p-flag { font-size: 1.5rem; }
 .persona-card .p-name { font-weight: 700; font-size: 0.95rem; }
 .persona-card .p-origin { color: var(--muted); font-size: 0.78rem; }
 .persona-chip {
-  background: rgba(167, 139, 250, .12); border: 1px solid rgba(167, 139, 250, .3);
+  background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .14);
   border-radius: 999px; padding: 4px 13px; font-size: 0.85rem; font-weight: 600;
 }
 
@@ -497,12 +469,12 @@ body::before {
   transition: all .18s;
 }
 .pb-chip:hover { color: var(--text); border-color: var(--accent); }
-.pb-chip.active { color: #fff; border-color: transparent; background: var(--grad); box-shadow: 0 6px 18px rgba(124, 58, 237, .3); }
+.pb-chip.active { color: #fff; border-color: transparent; background: var(--grad); }
 
 /* ── Test de niveau & briefing d'entraînement ── */
 .placement-box {
   display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: space-between;
-  background: linear-gradient(160deg, rgba(124, 58, 237, .16), var(--panel2) 70%);
+  background: var(--panel2);
   border: 1px solid var(--line); border-radius: var(--radius-sm);
   padding: 14px 18px; margin: 14px 0; font-size: 0.92rem; line-height: 1.5;
 }
@@ -541,7 +513,7 @@ body::before {
 .program-progressbar { height: 10px; background: var(--bg2); border-radius: 999px; overflow: hidden; margin: 12px 0 20px; }
 .program-progressbar > div { height: 100%; background: var(--grad); border-radius: 999px; transition: width .3s; }
 .gauge-card {
-  background: linear-gradient(165deg, rgba(124, 58, 237, .13), var(--panel) 60%);
+  background: var(--panel);
   border: 1px solid var(--line); border-radius: var(--radius);
   padding: 24px 24px 18px; margin: 14px 0 18px;
 }
@@ -558,7 +530,7 @@ body::before {
 .lg-marker { position: absolute; top: -4px; transform: translateX(-50%); }
 .lg-marker::before {
   content: ""; display: block; width: 24px; height: 24px; border-radius: 50%;
-  background: #fff; border: 4px solid var(--accent); box-shadow: 0 2px 14px rgba(124, 58, 237, .7);
+  background: #fff; border: 4px solid var(--accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .5);
   margin: 0 auto;
 }
 .lg-marker span {
@@ -607,10 +579,7 @@ body::before {
 /* ── Mode appel (immersif) ── */
 #callOverlay {
   position: fixed; inset: 0; z-index: 90;
-  background:
-    radial-gradient(760px 620px at 50% 28%, rgba(124, 58, 237, .34), transparent 66%),
-    radial-gradient(600px 500px at 85% 88%, rgba(232, 121, 249, .14), transparent 60%),
-    #070410;
+  background: var(--bg);
   display: flex; flex-direction: column; align-items: center;
   padding: max(16px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
 }
@@ -622,11 +591,10 @@ body::before {
   color: var(--muted); font-size: 0.92rem; position: relative; z-index: 2;
 }
 .call-min {
-  background: rgba(255, 255, 255, .07); border: 1px solid rgba(167, 139, 250, .28);
-  color: var(--text); border-radius: 999px; padding: 9px 16px; cursor: pointer; font-family: inherit;
-  backdrop-filter: blur(8px); transition: all .18s;
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14);
+  color: var(--text); border-radius: 999px; padding: 9px 16px; cursor: pointer; font-family: inherit; transition: all .18s;
 }
-.call-min:hover { border-color: var(--accent); background: rgba(167, 139, 250, .16); }
+.call-min:hover { border-color: var(--accent); background: rgba(255, 255, 255, .14); }
 
 .call-center {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -635,56 +603,34 @@ body::before {
 
 /* L'orbe : un noyau sombre sous une nappe de degrades qui tourne lentement */
 .call-avatar {
-  position: relative; width: 190px; height: 190px; border-radius: 50%;
-  background: transparent; border: none; cursor: pointer; padding: 0;
+  position: relative; width: 168px; height: 168px; border-radius: 50%;
+  background: var(--panel); border: none; cursor: pointer; padding: 0;
   display: grid; place-items: center;
-  filter: drop-shadow(0 18px 50px rgba(124, 58, 237, .5));
-  transition: filter .3s, transform .3s;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow .3s, transform .3s;
 }
-.call-avatar::before {
-  content: ""; position: absolute; inset: 0; border-radius: 50%;
-  background: conic-gradient(from 200deg, #6d28d9, #a855f7, #e879f9, #c084fc, #4c1d95, #6d28d9);
-  animation: orb-spin 22s linear infinite;
-}
-/* Noyau translucide : garde la lumiere du degrade dessous pour que l'orbe
-   se lise comme une sphere et non comme un anneau. */
-.call-avatar::after {
-  content: ""; position: absolute; inset: 8%; border-radius: 50%;
-  background: radial-gradient(circle at 34% 26%,
-    rgba(255, 255, 255, .42) 0%,
-    rgba(196, 132, 252, .32) 34%,
-    rgba(76, 29, 149, .74) 66%,
-    rgba(18, 9, 34, .92) 100%);
-}
-.ca-flag {
-  font-size: 3.6rem; line-height: 1; z-index: 2; position: relative;
-  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, .6));
-}
+/* Plus d'orbe animé : l'état se lit à la couleur de l'anneau et à de fines
+   ondes. Moins de calcul pour le téléphone, et plus calme à regarder. */
+.call-avatar::before { content: none; }
+.call-avatar::after { content: none; }
+.ca-flag { font-size: 3.4rem; line-height: 1; z-index: 2; position: relative; }
 .ca-ring {
   position: absolute; inset: 0; border-radius: 50%;
-  border: 2px solid var(--accent2); opacity: 0; pointer-events: none;
+  border: 1.5px solid var(--accent); opacity: 0; pointer-events: none;
 }
-@keyframes orb-spin { to { transform: rotate(360deg); } }
 
-#callOverlay.speaking .call-avatar { filter: drop-shadow(0 18px 62px rgba(168, 85, 247, .8)); }
-#callOverlay.speaking .call-avatar::before { animation-duration: 8s; }
-#callOverlay.speaking .ca-ring { animation: ripple 1.8s infinite ease-out; }
-#callOverlay.speaking .ca-ring.r2 { animation-delay: .6s; }
-#callOverlay.speaking .ca-ring.r3 { animation-delay: 1.2s; }
-@keyframes ripple { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.6); opacity: 0; } }
+#callOverlay.speaking .call-avatar { box-shadow: inset 0 0 0 1.5px var(--accent); }
+#callOverlay.speaking .ca-ring { animation: ripple 2.2s infinite ease-out; }
+#callOverlay.speaking .ca-ring.r2 { animation-delay: .73s; }
+#callOverlay.speaking .ca-ring.r3 { animation-delay: 1.46s; }
+@keyframes ripple { 0% { transform: scale(1); opacity: .4; } 100% { transform: scale(1.42); opacity: 0; } }
 
 #callOverlay.listening .call-avatar {
-  filter: drop-shadow(0 18px 56px rgba(52, 211, 153, .6));
-  transform: scale(1.04);
-}
-#callOverlay.listening .call-avatar::before {
-  background: conic-gradient(from 200deg, #059669, #34d399, #a7f3d0, #10b981, #065f46, #059669);
+  box-shadow: inset 0 0 0 2px var(--ok); transform: scale(1.03);
 }
 #callOverlay.listening .call-status { color: var(--ok); }
-#callOverlay.thinking .call-avatar { filter: drop-shadow(0 18px 44px rgba(124, 58, 237, .35)); }
-#callOverlay.thinking .call-avatar::before { animation-duration: 40s; opacity: .75; }
-#callOverlay.thinking .ca-flag { animation: breathe 1.6s infinite ease-in-out; }
-@keyframes breathe { 50% { transform: scale(.92); opacity: .7; } }
+#callOverlay.thinking .ca-flag { animation: breathe 1.9s infinite ease-in-out; }
+@keyframes breathe { 50% { opacity: .45; } }
 
 .call-name { font-size: 1.45rem; font-weight: 800; letter-spacing: -.02em; }
 .call-status { color: var(--muted); font-size: 0.95rem; min-height: 1.3em; }
@@ -696,7 +642,7 @@ body::before {
 
 .call-toasts { position: fixed; right: 14px; top: 70px; display: flex; flex-direction: column; gap: 8px; max-width: 300px; z-index: 95; }
 .call-toast {
-  background: rgba(25, 17, 37, .92); backdrop-filter: blur(10px);
+  background: #1c1c1e;
   border: 1px solid var(--line); border-left: 4px solid var(--grammar);
   border-radius: var(--radius-sm); padding: 10px 13px; font-size: 0.83rem; line-height: 1.4;
   animation: toast-in .25s ease-out; box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
@@ -722,23 +668,12 @@ body::before {
 .lang-chip {
   width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
   display: grid; place-items: center; font-size: 1.15rem;
-  background: rgba(167, 139, 250, .14); border: 1px solid rgba(167, 139, 250, .3);
+  background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .14);
 }
 
-/* ── En-tete de l'accueil : degrade violet + maille de points ── */
+/* Accueil sans illustration : le titre et l'espace suffisent. */
 #view-setup { position: relative; }
-#view-setup::before {
-  content: ""; position: absolute; z-index: -2; pointer-events: none;
-  top: -26px; left: 0; right: 0; height: 400px;
-  background: radial-gradient(120% 92% at 76% 0%, rgba(124, 58, 237, .32), transparent 66%);
-}
 .hero { position: relative; }
-.hero::before {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  top: -155px; right: -135px; width: 370px; height: 370px;
-  background: url("mesh.svg") center / contain no-repeat;
-  opacity: .9;
-}
 
 /* ── Bouton « Plus » et son menu (barre du bas, mobile) ── */
 .tab-more {
@@ -751,8 +686,8 @@ body::before {
 .more-sheet {
   position: fixed; z-index: 61;
   left: 12px; right: 12px; bottom: calc(88px + env(safe-area-inset-bottom));
-  background: rgba(28, 19, 42, .97); backdrop-filter: blur(18px);
-  border: 1px solid rgba(167, 139, 250, .22); border-radius: 22px;
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px;
   padding: 8px; display: flex; flex-direction: column; gap: 2px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, .6);
   animation: sheet-in .18s ease-out;
@@ -762,22 +697,15 @@ body::before {
   background: none; border: none; color: var(--text); font-family: inherit;
   font-size: 0.98rem; padding: 13px 16px; border-radius: 16px; cursor: pointer; text-align: left;
 }
-.more-sheet button:hover { background: rgba(167, 139, 250, .12); }
+.more-sheet button:hover { background: rgba(255, 255, 255, .12); }
 @keyframes sheet-in { from { transform: translateY(12px); opacity: 0; } }
 
 /* ── Ecran de bienvenue (premier lancement) ── */
 #welcomeOverlay {
   position: fixed; inset: 0; z-index: 120; overflow: hidden;
-  background:
-    radial-gradient(720px 620px at 50% 16%, rgba(124, 58, 237, .36), transparent 66%),
-    #070410;
+  background: var(--bg);
   display: flex; align-items: flex-end;
   padding: 32px 26px calc(42px + env(safe-area-inset-bottom));
-}
-#welcomeOverlay::before {
-  content: ""; position: absolute; pointer-events: none;
-  top: -70px; right: -110px; width: 440px; height: 440px;
-  background: url("mesh.svg") center / contain no-repeat; opacity: .8;
 }
 .wel-inner { width: 100%; max-width: 460px; margin: 0 auto; position: relative; z-index: 2; }
 .wel-logo {
@@ -802,8 +730,7 @@ body::before {
      repere de positionnement, et la barre d'onglets en position fixed se
      calerait sur la topbar au lieu de la fenetre (elle remontait tout en haut). */
   .topbar {
-    padding: 10px 16px; gap: 10px; flex-wrap: nowrap;
-    backdrop-filter: none; background: rgba(10, 7, 19, .95);
+    padding: 10px 16px; gap: 10px; flex-wrap: nowrap; background: rgba(10, 7, 19, .95);
   }
   /* La pastille drapeau remplace la marque, comme dans la reference */
   .brand { display: none; }
@@ -813,8 +740,8 @@ body::before {
     position: fixed; z-index: 60;
     left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom));
     width: auto; flex: none; flex-wrap: nowrap; gap: 2px; justify-content: space-between;
-    background: rgba(23, 15, 36, .9); backdrop-filter: blur(18px);
-    border: 1px solid rgba(167, 139, 250, .18); border-radius: 26px;
+    background: #161618;
+    border: 1px solid rgba(255, 255, 255, .14); border-radius: 20px;
     padding: 7px 6px; box-shadow: 0 16px 44px rgba(0, 0, 0, .55);
   }
   /* Barre a quatre entrees : trois vues passent dans le menu « Plus » */
@@ -830,7 +757,7 @@ body::before {
     font-size: 0.57rem; max-width: 100%;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .tab.active { box-shadow: 0 4px 14px rgba(124, 58, 237, .45); }
+  .tab.active { box-shadow: none; }
   .badge { position: absolute; top: 1px; right: 6px; margin: 0; font-size: 0.6rem; }
 
   /* De la place sous le contenu pour que la barre ne recouvre rien */
