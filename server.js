@@ -12,7 +12,7 @@ const Anthropic = require("@anthropic-ai/sdk");
 const app = express();
 const PORT = process.env.PORT || 3100;
 // Sonnet par défaut : la latence compte pour une conversation orale fluide
-const MODEL = process.env.LINGUALIVE_MODEL || "claude-sonnet-5";
+const MODEL = process.env.LINGUALIVE_MODEL || "claude-sonnet-5-5";
 const MAX_HISTORY = 24; // tours conservés dans le contexte de conversation
 
 // timeout/maxRetries explicites : sans eux, une connexion morte fait pendre la
@@ -168,8 +168,10 @@ app.post("/api/turn", async (req, res) => {
     const message = await client.messages.create({
       model: MODEL,
       max_tokens: 2000,
-      // appel conversationnel court et fréquent : raisonnement coupé (latence)
-      thinking: { type: "disabled" },
+      // appel court et fréquent : pas de raisonnement (latence).
+      // Sonnet 5.5 refuse "disabled" (400) — l'équivalent est "between_tools",
+      // qui n'accepte aucun autre champ et exige un effort "high" au maximum.
+      thinking: { type: "between_tools" },
       system: turnSystemPrompt({ scenario, level, mission, knownErrors, persona, language }),
       output_config: { format: { type: "json_schema", schema: TURN_SCHEMA } },
       messages,
@@ -278,7 +280,7 @@ Commente dans le bilan la façon dont les termes ont été employés (ou pas) et
 
 // --- Conversation en 2 temps : réponse rapide (latence minimale) + analyse en parallèle ---
 
-const FAST_MODEL = process.env.LINGUALIVE_FAST_MODEL || "claude-haiku-4-5-20251001";
+const FAST_MODEL = process.env.LINGUALIVE_FAST_MODEL || "claude-haiku-5-5";
 
 function targetTermsBlock(targetTerms) {
   if (!targetTerms || !targetTerms.length) return "";
@@ -322,9 +324,10 @@ app.post("/api/reply", async (req, res) => {
     const message = await client.messages.create({
       model: FAST_MODEL,
       max_tokens: 300,
-      // Haiku 4.5 : sans paramètre thinking, pas de raisonnement — c'est déjà le
-      // réglage voulu pour cet appel ultra-fréquent (ne pas ajouter "disabled",
-      // seul le format {type:"enabled", budget_tokens} existe sur ce modèle)
+      // Haiku 5.5 active le raisonnement PAR DÉFAUT : il faut le couper
+      // explicitement, sinon l'appel le plus fréquent de l'appli ralentit.
+      // "disabled" est accepté sur ce modèle tant que l'effort reste <= high.
+      thinking: { type: "disabled" },
       system: replySystemPrompt({ scenario, level, mission, persona, language, targetTerms }),
       messages,
     });
@@ -378,8 +381,9 @@ ${knownErrors && knownErrors.length ? `- Recurring weaknesses to watch: ${knownE
     const message = await client.messages.create({
       model: MODEL,
       max_tokens: 1500,
-      // appelé à chaque tour en parallèle de /api/reply : raisonnement coupé (latence)
-      thinking: { type: "disabled" },
+      // appelé à chaque tour en parallèle de /api/reply : pas de raisonnement (latence).
+      // Sonnet 5.5 refuse "disabled" (400) — voir /api/turn.
+      thinking: { type: "between_tools" },
       system,
       output_config: { format: { type: "json_schema", schema: COACH_SCHEMA } },
       messages: [{ role: "user", content: prompt }],
