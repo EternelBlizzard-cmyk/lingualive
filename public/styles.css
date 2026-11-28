@@ -190,6 +190,24 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 
 .view { max-width: 980px; margin: 0 auto; padding: 18px 20px 60px; position: relative; z-index: 1; }
 
+/* Sur grand ecran, la mosaique et le tableau de bord prennent plus de largeur :
+   une mosaique est faite pour remplir l espace. Les vues de LECTURE (la
+   conversation, les phrases, les erreurs) gardent une colonne etroite, sinon
+   l oeil perd la ligne d une bulle a l autre. */
+@media (min-width: 1120px) {
+  #view-setup, #view-progress { max-width: 1240px; }
+  .bento { gap: 14px; }
+}
+@media (min-width: 1500px) {
+  #view-setup, #view-progress { max-width: 1420px; }
+}
+/* La tuile d accueil s elargit, pas son bouton : un bouton de 600 px de long
+   ne ressemble plus a un bouton. */
+@media (min-width: 1120px) {
+  .tile-hero .cta { align-self: flex-start; width: auto; min-width: 340px; }
+}
+#view-chat { max-width: 820px; }
+
 /* Le verre de la barre du haut est reserve au grand ecran : sur telephone
    .tabs (fixed) est son descendant et se recalerait sur elle. */
 @media (min-width: 781px) {
