@@ -39,56 +39,74 @@
 
   <!-- ═══════════ VUE : CONFIGURATION D'UNE SESSION ═══════════ -->
   <main id="view-setup" class="view">
-    <section class="hero">
-      <div class="greet">Salut Jeffrey</div>
-      <h1>On discute ?</h1>
-      <p>Parle au micro, reçois tes corrections en direct.</p>
-    </section>
+    <!-- Mosaique bento : chaque reglage est une tuile. Les identifiants sont
+         inchanges, app.js remplit les memes elements qu'avant. -->
+    <div class="bento">
 
-    <!-- Action principale en tete : relance la session avec les reglages
-         memorises ; les blocs ci-dessous servent a les changer. -->
-    <button class="cta" id="startBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4a2.8 2.8 0 0 1 2.8 2.8v5a2.8 2.8 0 1 1-5.6 0v-5A2.8 2.8 0 0 1 12 3.4Z"/><path d="M5.6 11.1a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6v3"/></svg> Commencer la conversation</button>
-    <p class="mic-note" id="micSupportNote" hidden>Reconnaissance vocale non disponible dans ce navigateur — utilise Chrome ou Edge pour parler au micro. Le clavier reste utilisable.</p>
-    <p class="mic-note" id="ttsNote" hidden>Voix de secours active : le serveur n'a pas pu générer l'audio, c'est la voix du navigateur qui parle. Vérifie la clé vocale côté serveur.</p>
+      <section class="tile tile-hero">
+        <div class="greet">Salut Jeffrey</div>
+        <h1>On discute ?</h1>
+        <p>Parle au micro, reçois tes corrections en direct.</p>
+        <button class="cta" id="startBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4a2.8 2.8 0 0 1 2.8 2.8v5a2.8 2.8 0 1 1-5.6 0v-5A2.8 2.8 0 0 1 12 3.4Z"/><path d="M5.6 11.1a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6v3"/></svg> Commencer la conversation</button>
+      </section>
 
-    <section class="setup-block">
-      <h2>Langue</h2>
-      <div class="level-row" id="langRow"></div>
-    </section>
+      <button class="tile tile-link tile-navy" id="tileProgram">
+        <span class="t-label">Parcours</span>
+        <span class="t-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></svg></span>
+        <span class="t-big" id="tileProgramValue">—</span>
+        <span class="t-sub" id="tileProgramSub">Créer mon programme</span>
+      </button>
 
-    <section class="setup-block">
-      <h2>Contexte</h2>
-      <div class="scenario-grid" id="scenarioGrid"></div>
-    </section>
+      <button class="tile tile-link tile-orange" id="tileReview">
+        <span class="t-label">Révisions</span>
+        <span class="t-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></svg></span>
+        <span class="t-big" id="tileReviewValue">0</span>
+        <span class="t-sub" id="tileReviewSub">mot à revoir</span>
+      </button>
 
-    <section class="setup-block">
-      <h2>Interlocuteur <span class="muted">— chacun a son accent et sa personnalité</span></h2>
-      <div class="persona-row" id="personaRow"></div>
-    </section>
+      <section class="tile">
+        <h2>Langue</h2>
+        <div class="level-row" id="langRow"></div>
+      </section>
 
-    <section class="setup-block">
-      <h2>Niveau</h2>
-      <div class="level-row" id="levelRow">
-        <button class="level-pill" data-level="B1"><strong>B1</strong><span>Je me débrouille</span></button>
-        <button class="level-pill active" data-level="B2"><strong>B2</strong><span>Je suis à l'aise</span></button>
-        <button class="level-pill" data-level="C1"><strong>C1</strong><span>Je suis fluide</span></button>
-        <button class="level-pill" data-level="C2"><strong>C2</strong><span>Quasi natif</span></button>
-      </div>
-    </section>
+      <section class="tile">
+        <h2>Niveau</h2>
+        <div class="level-row" id="levelRow">
+          <button class="level-pill" data-level="B1"><strong>B1</strong><span>Je me débrouille</span></button>
+          <button class="level-pill active" data-level="B2"><strong>B2</strong><span>Je suis à l'aise</span></button>
+          <button class="level-pill" data-level="C1"><strong>C1</strong><span>Je suis fluide</span></button>
+          <button class="level-pill" data-level="C2"><strong>C2</strong><span>Quasi natif</span></button>
+        </div>
+      </section>
 
-    <section class="setup-block">
-      <h2>Mission <span class="muted">— optionnelle, un objectif concret à accomplir</span></h2>
-      <select id="missionSelect" class="mission-select"></select>
-    </section>
+      <section class="tile tile-flush tile-h3">
+        <h2>Contexte</h2>
+        <div class="scenario-grid" id="scenarioGrid"></div>
+      </section>
 
-    <section class="setup-block options-row">
-      <label class="switch-label">
-        <input type="checkbox" id="handsFreeToggle" checked>
-        <span class="switch"></span>
-        Mode mains libres — le micro se rouvre automatiquement après chaque réponse
-      </label>
-    </section>
+      <section class="tile tile-flush tile-h2">
+        <h2>Interlocuteur <span class="muted">— chacun a son accent</span></h2>
+        <div class="persona-row" id="personaRow"></div>
+      </section>
 
+      <section class="tile">
+        <h2>Mission <span class="muted">— optionnelle</span></h2>
+        <select id="missionSelect" class="mission-select"></select>
+      </section>
+
+      <section class="tile">
+        <h2>Mains libres</h2>
+        <label class="switch-label">
+          <input type="checkbox" id="handsFreeToggle" checked>
+          <span class="switch"></span>
+          Le micro se rouvre tout seul après chaque réponse
+        </label>
+      </section>
+
+      <p class="mic-note tile-w4" id="micSupportNote" hidden>Reconnaissance vocale non disponible dans ce navigateur — utilise Chrome ou Edge pour parler au micro. Le clavier reste utilisable.</p>
+      <p class="mic-note tile-w4" id="ttsNote" hidden>Voix de secours active : le serveur n'a pas pu générer l'audio, c'est la voix du navigateur qui parle. Vérifie la clé vocale côté serveur.</p>
+
+    </div>
   </main>
 
   <!-- ═══════════ VUE : CONVERSATION ═══════════ -->

@@ -1082,7 +1082,32 @@ function renderSetup() {
     </button>`).join("");
   renderPersonas();
   renderMissions();
+  renderHomeTiles();
 }
+
+/* Les deux tuiles colorees de l accueil : elles resument et mènent ailleurs. */
+function renderHomeTiles() {
+  const due = dueVocab().length;
+  const rv = document.getElementById("tileReviewValue");
+  if (!rv) return;
+  rv.textContent = due;
+  document.getElementById("tileReviewSub").textContent =
+    due === 0 ? "tout est à jour" : due === 1 ? "mot à revoir" : "mots à revoir";
+  const program = store.get("program", null);
+  const pv = document.getElementById("tileProgramValue");
+  const ps = document.getElementById("tileProgramSub");
+  if (program?.steps?.length) {
+    const done = (program.completed || []).filter(Boolean).length;
+    pv.textContent = done + "/" + program.steps.length;
+    ps.textContent = "étapes accomplies";
+  } else {
+    pv.textContent = "—";
+    ps.textContent = "Créer mon programme";
+  }
+}
+
+document.getElementById("tileProgram").addEventListener("click", () => show("program"));
+document.getElementById("tileReview").addEventListener("click", () => show("vocab"));
 
 function renderPersonas() {
   const row = document.getElementById("personaRow");
@@ -1589,6 +1614,7 @@ function updateBadges() {
   const badge = document.getElementById("vocabDueBadge");
   badge.hidden = !due;
   badge.textContent = due;
+  renderHomeTiles();
 }
 
 /* ═══════════════ Vue vocabulaire & révision SRS ═══════════════ */

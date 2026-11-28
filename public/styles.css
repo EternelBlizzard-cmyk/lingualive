@@ -16,19 +16,24 @@
   --fill: rgba(120, 120, 128, .12);   /* remplissage neutre iOS (pastilles) */
   --fill-2: rgba(120, 120, 128, .2);  /* le même, appuyé */
   --line: rgba(60, 60, 67, .16);      /* séparateur fin */
-  --text: #1c1c1e;
+  --text: #1b2430;
   --muted: #8a8a8e;
-  --accent: #007aff;      /* bleu système, seule couleur interactive */
-  --on-accent: #ffffff;
+  --accent: #b9600a;      /* orange lisible quand c'est du texte sur fond clair */
+  --accent-bg: #f2942a;   /* l'orange des tuiles et des boutons pleins */
+  --on-accent: #231a0d;   /* on écrit en sombre sur l'orange, comme la référence */
+  --navy: #14395c;        /* la tuile foncée */
+  --on-navy: #ffffff;
+  --cream: #f9f2e4;       /* la tuile d'accueil */
   --ok: #248a3d;
   --grammar: #d70015;
   --vocabulary: #b25000;
   --register: #8944ab;
   --structure: #0071a4;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, .05);
-  --radius: 12px;
-  --radius-sm: 10px;
-  --radius-lg: 20px;
+  --radius: 18px;         /* bento : des coins bien ronds */
+  --radius-sm: 12px;
+  --radius-lg: 24px;
+  --tile-pad: 16px;
   /* Gardées sous le même nom pour ne rien casser ailleurs : l'ancien dégradé
      est un aplat, et le halo est invisible sans rendre les règles illégales. */
   --grad: var(--accent);
@@ -48,7 +53,10 @@
     --line: rgba(255, 255, 255, .12);
     --text: #f5f5f7;
     --muted: #98989d;
-    --accent: #0a84ff;
+    --accent: #ff9f45;
+    --accent-bg: #f2942a;
+    --navy: #0f2b45;
+    --cream: #2b2620;
     --ok: #30d158;
     --grammar: #ff453a;
     --vocabulary: #ff9f0a;
@@ -121,7 +129,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 .icon-btn:hover { color: var(--text); background: var(--fill); }
 .icon-btn.off { color: var(--grammar); }
 
-.view { max-width: 720px; margin: 0 auto; padding: 18px 20px 60px; position: relative; z-index: 1; }
+.view { max-width: 980px; margin: 0 auto; padding: 18px 20px 60px; position: relative; z-index: 1; }
 
 /* ── Configuration de session ── */
 /* Grand titre aligné à gauche, comme la barre de navigation d'iOS. */
@@ -167,7 +175,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 /* La pastille d'icône : carré arrondi teinté, pictogramme blanc (Réglages iOS) */
 .scenario-card .sc-emoji {
   grid-area: ico; width: 30px; height: 30px; border-radius: 7px;
-  background: var(--tint, var(--accent)); color: #fff;
+  background: var(--tint, var(--accent-bg)); color: #fff;
   display: grid; place-items: center;
 }
 .scenario-card .sc-emoji svg { width: 18px; height: 18px; }
@@ -246,7 +254,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 .cta {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   width: 100%; padding: 14px; font-size: 1.0625rem; font-weight: 600;
-  background: var(--accent); color: var(--on-accent);
+  background: var(--accent-bg); color: var(--on-accent);
   border: none; border-radius: 14px; cursor: pointer; font-family: inherit;
   letter-spacing: -.01em;
   transition: opacity .12s;
@@ -266,6 +274,79 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 .mic-note {
   margin-top: 12px; color: var(--vocabulary); font-size: 0.85rem; text-align: center;
   line-height: 1.4;
+}
+
+/* ═══════════ La mosaique bento ═══════════
+   Quatre colonnes sur ordinateur, deux sur telephone. Chaque bloc de reglage
+   est une tuile ; deux tuiles colorees mènent au Parcours et aux revisions.
+   Les listes (contextes, interlocuteurs) perdent leur propre carte a
+   l'interieur d'une tuile : c'est la tuile qui fait la carte. */
+.bento {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(76px, auto); grid-auto-flow: row dense; gap: 12px;
+}
+.tile {
+  background: var(--panel); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card); padding: var(--tile-pad);
+  grid-column: span 2; display: flex; flex-direction: column; gap: 10px;
+  min-width: 0; position: relative; overflow: hidden;
+}
+.tile > h2 {
+  font-size: 0.75rem; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .05em; margin: 0;
+}
+.tile > h2 .muted { text-transform: none; letter-spacing: 0; font-size: 0.95em; }
+.tile-w1 { grid-column: span 1; }
+.tile-w4 { grid-column: span 4; }
+.tile-h2 { grid-row: span 2; }
+.tile-h3 { grid-row: span 3; }
+
+/* Les listes collees aux bords de leur tuile */
+.tile-flush { padding-bottom: 0; }
+.tile-flush .scenario-grid, .tile-flush .persona-row {
+  background: none; box-shadow: none; border-radius: 0;
+  margin: 0 calc(var(--tile-pad) * -1); overflow-y: auto;
+}
+.tile-flush .scenario-card, .tile-flush .persona-card { padding-left: var(--tile-pad); padding-right: var(--tile-pad); }
+.tile-flush .scenario-card + .scenario-card::before,
+.tile-flush .persona-card + .persona-card::before { left: 60px; right: var(--tile-pad); }
+
+/* La tuile d'accueil : creme, grand titre, action principale */
+.tile-hero {
+  background: var(--cream); grid-column: span 2; grid-row: span 2;
+  justify-content: center; gap: 4px; padding: 24px;
+}
+.tile-hero .greet { color: #8a7f6b; font-size: 0.9375rem; }
+@media (prefers-color-scheme: dark) { .tile-hero .greet { color: var(--muted); } }
+.tile-hero h1 { font-size: 2.125rem; line-height: 1.05; font-weight: 700; letter-spacing: -.03em; }
+.tile-hero > p { color: var(--muted); font-size: 0.9375rem; margin-bottom: 14px; }
+.tile-hero .cta { margin-top: auto; }
+
+/* Les deux tuiles-raccourcis, avec leur fleche ronde comme dans la reference */
+.tile-link {
+  grid-column: span 1; align-items: flex-start; text-align: left;
+  border: none; font-family: inherit; cursor: pointer; color: inherit;
+  justify-content: flex-end; gap: 0; transition: transform .12s;
+}
+.tile-link:active { transform: scale(.985); }
+.tile-navy { background: var(--navy); color: var(--on-navy); }
+.tile-orange { background: var(--accent-bg); color: var(--on-accent); }
+.tile-link .t-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .05em; opacity: .75; font-weight: 600; }
+.tile-link .t-big { font-size: 1.75rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; margin-top: auto; font-variant-numeric: tabular-nums; }
+.tile-link .t-sub { font-size: 0.8125rem; opacity: .8; line-height: 1.25; }
+.tile-link .t-arrow {
+  position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(255, 255, 255, .22);
+}
+.tile-orange .t-arrow { background: rgba(0, 0, 0, .14); }
+.tile-link .t-arrow svg { width: 15px; height: 15px; }
+
+/* Telephone : deux colonnes, les petites tuiles restent cote a cote */
+@media (max-width: 780px) {
+  .bento { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .tile, .tile-hero, .tile-w4 { grid-column: span 2; }
+  .tile-hero, .tile-h2, .tile-h3 { grid-row: auto; }
+  .tile-link { grid-column: span 1; min-height: 124px; }
 }
 
 /* ── Conversation ── */
@@ -304,7 +385,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
   padding: 9px 15px; border-radius: 20px; line-height: 1.35; font-size: 1.0625rem;
   white-space: pre-wrap; word-break: break-word;
 }
-.msg.user .bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 7px; }
+.msg.user .bubble { background: var(--accent-bg); color: var(--on-accent); border-bottom-right-radius: 7px; }
 .msg.ai .bubble { background: var(--fill); border-bottom-left-radius: 7px; }
 .bubble .replay {
   background: none; border: none; cursor: pointer; opacity: .55; margin-left: 6px;
@@ -366,7 +447,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 .controls-row { display: flex; gap: 10px; align-items: center; }
 .mic-btn {
   width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer; flex-shrink: 0;
-  background: var(--accent); color: #fff;
+  background: var(--accent-bg); color: var(--on-accent);
   display: grid; place-items: center; transition: background .15s, transform .12s;
 }
 .mic-btn:active { transform: scale(.94); }
@@ -385,7 +466,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 #textInput:focus { outline: none; border-color: var(--accent); }
 .send-btn {
   width: 36px; height: 36px; border-radius: 50%; border: none;
-  background: var(--accent); color: #fff; cursor: pointer;
+  background: var(--accent-bg); color: var(--on-accent); cursor: pointer;
   display: grid; place-items: center; transition: opacity .15s;
 }
 .send-btn svg { width: 20px; height: 20px; }
@@ -432,15 +513,21 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 .vocab-row .v-srs { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
 
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+/* Les compteurs de la vue Progres forment eux aussi une mosaique :
+   les deux premiers sont colores pour donner le rythme. */
 .stat-tile {
-  background: var(--panel); border-radius: var(--radius); padding: 18px; text-align: center;
+  background: var(--panel); border-radius: var(--radius); padding: 20px 18px; text-align: left;
   box-shadow: var(--shadow-card);
 }
+.stat-tile:nth-child(3n+1) { background: var(--navy); color: var(--on-navy); }
+.stat-tile:nth-child(3n+1) .st-num, .stat-tile:nth-child(3n+1) .st-label { color: var(--on-navy); }
+.stat-tile:nth-child(3n+2) { background: var(--accent-bg); color: var(--on-accent); }
+.stat-tile:nth-child(3n+2) .st-num, .stat-tile:nth-child(3n+2) .st-label { color: var(--on-accent); }
 .stat-tile .st-num {
   font-size: 2rem; font-weight: 600; letter-spacing: -.03em; color: var(--text);
   font-variant-numeric: tabular-nums;
 }
-.stat-tile .st-label { color: var(--muted); font-size: 0.8125rem; margin-top: 2px; }
+.stat-tile .st-label { color: var(--muted); font-size: 0.8125rem; margin-top: 2px; opacity: .85; }
 
 .bar-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 0.875rem; }
 .bar-row .b-label { width: 110px; color: var(--muted); }
@@ -587,7 +674,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
   display: inline-flex; align-items: center; gap: 6px; transition: background .15s, color .15s;
 }
 .pb-chip:hover { background: var(--fill-2); }
-.pb-chip.active { color: var(--on-accent); background: var(--accent); }
+.pb-chip.active { color: var(--on-accent); background: var(--accent-bg); }
 
 /* ── Test de niveau & briefing d'entraînement ── */
 .placement-box {
@@ -632,7 +719,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 .program-header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
 .program-header h2 { flex: 1; font-size: 1.3125rem; font-weight: 700; letter-spacing: -.02em; }
 .program-progressbar { height: 8px; background: var(--fill); border-radius: 999px; overflow: hidden; margin: 12px 0 20px; }
-.program-progressbar > div { height: 100%; background: var(--accent); border-radius: 999px; transition: width .3s; }
+.program-progressbar > div { height: 100%; background: var(--accent-bg); border-radius: 999px; transition: width .3s; }
 .gauge-card {
   background: var(--panel); border-radius: var(--radius);
   box-shadow: var(--shadow-card);
@@ -643,7 +730,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 .gauge-labels span:first-child { transform: none; }
 .gauge-labels span:last-child { transform: translateX(-100%); color: var(--accent); }
 .level-gauge { position: relative; height: 10px; background: var(--fill); border-radius: 999px; margin-bottom: 34px; }
-.lg-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width .4s; }
+.lg-fill { height: 100%; border-radius: 999px; background: var(--accent-bg); transition: width .4s; }
 .lg-marker { position: absolute; top: -5px; transform: translateX(-50%); }
 .lg-marker::before {
   content: ""; display: block; width: 20px; height: 20px; border-radius: 50%;
@@ -652,7 +739,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 }
 .lg-marker span {
   position: absolute; top: 25px; left: 50%; transform: translateX(-50%);
-  background: var(--accent); color: #fff; font-size: 0.72rem; font-weight: 600;
+  background: var(--accent-bg); color: var(--on-accent); font-size: 0.72rem; font-weight: 600;
   padding: 2px 10px; border-radius: 999px; white-space: nowrap;
 }
 .gauge-stats { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.875rem; color: var(--text); margin-bottom: 12px; }
@@ -675,7 +762,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
   display: grid; place-items: center; font-weight: 600; font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
-.program-step.next .ps-num { background: var(--accent); color: #fff; }
+.program-step.next .ps-num { background: var(--accent-bg); color: var(--on-accent); }
 .program-step.done .ps-num { background: var(--ok); color: #fff; }
 .program-step .ps-body { flex: 1; min-width: 0; }
 .program-step .ps-title { font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -688,7 +775,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 /* ── Transcript d'une session ── */
 .transcript { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
 .transcript .t-msg { padding: 9px 14px; border-radius: 18px; font-size: 0.9375rem; line-height: 1.4; max-width: 92%; }
-.transcript .t-msg.user { align-self: flex-end; background: var(--accent); color: #fff; }
+.transcript .t-msg.user { align-self: flex-end; background: var(--accent-bg); color: var(--on-accent); }
 .transcript .t-msg.ai { align-self: flex-start; background: var(--fill); }
 .transcript .t-corr { font-size: 0.8rem; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(127, 127, 127, .3); }
 .transcript .t-corr .c-orig { text-decoration: line-through; opacity: .7; }
@@ -828,7 +915,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 .wel-inner { width: 100%; max-width: 420px; margin: 0 auto; position: relative; z-index: 2; }
 .wel-logo {
   width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center;
-  background: var(--accent); color: #fff; margin-bottom: 24px;
+  background: var(--navy); color: var(--on-navy); margin-bottom: 24px;
 }
 .wel-logo svg { width: 38px; height: 38px; }
 #welcomeOverlay h1 { font-size: 2.4rem; line-height: 1.1; font-weight: 700; letter-spacing: -.035em; }
@@ -841,7 +928,10 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 @media (max-width: 780px) {
   .hero h1 { font-size: 2rem; }
   .msg { max-width: 90%; }
+  /* Sur telephone la ligne de session passe sur deux niveaux : le contexte
+     en premier, puis la date et le resultat. */
   .session-row .s-date { width: auto; }
+  .session-row .s-scen { flex: 1 1 100%; order: -1; }
   .call-avatar { width: 140px; height: 140px; }
   .ca-flag { font-size: 2.7rem; }
   .view { padding-left: 16px; padding-right: 16px; }
@@ -906,3 +996,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
   .ca-ring { animation: none !important; }
   .mic-btn.listening { animation: none; }
 }
+
+/* L'interrupteur dans sa tuile : c'est la tuile qui porte la carte. */
+.tile .switch-label { background: none; box-shadow: none; padding: 0; }
+.tile .mission-select { box-shadow: none; background: var(--fill); }

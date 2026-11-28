@@ -50,12 +50,15 @@ Toute erreur premium/TTS doit TOUJOURS retomber sur un repli fonctionnel — jam
 - **Données** (localStorage préfixe `lingualive_`) : vocab (SRS boîtes 0-5, intervalles 0/1/3/7/14/30 j), sessions (avec transcript `messages`), errors, streak, program, placement, phrasebook, blocks — tous dans `SYNC_KEYS`, poussés 2,5 s après modif via `store.set` (méta horodaté).
 - La jauge du Parcours = niveau DÉMONTRÉ (`measuredLevelNum()` : moyenne pondérée des cefr des 5 dernières sessions), PAS le comptage d'étapes.
 
-## Direction artistique — iOS (2026-11-27, remplace le noir « épuré » du matin)
+## Direction artistique — bento (2026-11-28, demandée par Jeffrey, réf. o'clock.io)
 
+- **Mosaïque de tuiles** : l'écran d'accueil est une grille `.bento` (4 colonnes sur ordinateur, 2 sur téléphone) de `.tile` aux grands coins ronds. Chaque réglage est une tuile ; les variantes sont `.tile-w1/-w4` (largeur), `.tile-h2/-h3` (hauteur), `.tile-flush` (une liste collée aux bords de sa tuile), `.tile-hero` (accueil crème), `.tile-link` (raccourci coloré avec flèche ronde en coin). Les identifiants restent ceux d'avant : app.js remplit les mêmes éléments.
+- **Palette de la référence** : crème (`--cream`) pour l'accueil, bleu nuit (`--navy`) et orange (`--accent-bg`) pour les tuiles fortes, blanc pour le reste. **Sur l'orange on écrit en sombre** (`--on-accent`), jamais en blanc — c'est ce que fait la référence et c'est le seul moyen d'être lisible. `--accent` est un orange plus foncé, réservé au TEXTE sur fond clair (liens, états actifs).
 - **Clair par défaut, sombre automatique** : toutes les couleurs sont des variables dans `:root`, redéfinies dans un unique bloc `@media (prefers-color-scheme: dark)`. Ne jamais écrire une couleur en dur dans une règle de composant — sinon un des deux thèmes casse.
-- **Une seule couleur interactive** : le bleu système (`--accent`). Le vert (`--ok`) veut dire « à toi de parler / réussi », le rouge (`--grammar`) « raccrocher / erreur ». Aucun dégradé décoratif, aucune ombre colorée (`--grad` et `--glow` ne sont gardés que pour ne rien casser).
+- Le vert (`--ok`) veut dire « à toi de parler / réussi », le rouge (`--grammar`) « raccrocher / erreur ». Aucun dégradé décoratif, aucune ombre colorée (`--grad` et `--glow` ne sont gardés que pour ne rien casser).
+- Les compteurs de la vue Progrès forment eux aussi une mosaïque : `.stat-tile:nth-child(3n+1)` est bleu nuit, `3n+2` orange, le reste blanc.
 - **Zéro emoji dans l'interface** : pictogrammes SVG monochromes façon SF Symbols — `ICON_PATHS` + `ico("nom")` en tête de `public/app.js`, SVG écrits à la main dans `index.html`. Les champs `emoji:` des scénarios restent dans les données (sessions déjà enregistrées) mais ne sont plus affichés nulle part. **Ne pas réintroduire d'emoji** dans un titre, un bouton ou un message.
-- **Formes iOS** : listes groupées (une seule carte, filets fins décalés, chevron à droite, pastille d'icône teintée), contrôles segmentés pour la langue et le niveau, interrupteurs verts 51×31, bulles iMessage, barre d'onglets translucide collée en bas du téléphone (plus d'îlot flottant).
+- **Formes héritées d'iOS, gardées dans les tuiles** : listes groupées (filets fins décalés, chevron à droite, pastille d'icône teintée), contrôles segmentés pour la langue et le niveau, interrupteurs verts 51×31, bulles iMessage, barre d'onglets translucide collée en bas du téléphone.
 - **Pas de drapeau** : les drapeaux emoji s'affichent en lettres sur Windows. L'interlocuteur est identifié par son initiale dans un cercle, la langue par son code (EN/ES/DE/IT).
 
 ## Pièges connus (déjà payés cher — ne pas retomber dedans)
