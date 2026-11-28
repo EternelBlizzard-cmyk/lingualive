@@ -1,6 +1,15 @@
-/* Pas de police embarquée : on prend celle du système, comme les applis Apple.
-   SF Pro sur iPhone et Mac, Segoe UI Variable sur Windows 11, Roboto sur Android.
-   Les fichiers General Sans restent dans fonts/ si on veut revenir en arrière. */
+/* Typo : General Sans (Fontshare, licence gratuite dans fonts/), en variable —
+   un seul fichier de 38 Ko pour toutes les graisses de 200 à 700. Elle est
+   EMBARQUÉE, donc identique sur iPhone, Windows et Android, et disponible hors
+   ligne pour la PWA. Repli sur la police du système si le fichier manque. */
+
+@font-face {
+  font-family: "General Sans";
+  src: url("fonts/GeneralSans-Variable.woff2") format("woff2-variations");
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   /* Design iOS (2026-11-27) : clair par défaut, sombre automatique plus bas.
@@ -70,12 +79,14 @@
 [hidden] { display: none !important; }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text",
-    "Segoe UI", Roboto, system-ui, sans-serif;
+  font-family: "General Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
   font-size: 1.0625rem;   /* 17 px : la taille de lecture d'iOS */
   line-height: 1.45;
+  letter-spacing: -.005em;
+  font-variant-numeric: tabular-nums;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -318,7 +329,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 }
 .tile-hero .greet { color: #8a7f6b; font-size: 0.9375rem; }
 @media (prefers-color-scheme: dark) { .tile-hero .greet { color: var(--muted); } }
-.tile-hero h1 { font-size: 2.125rem; line-height: 1.05; font-weight: 700; letter-spacing: -.03em; }
+.tile-hero h1 { font-size: 2.5rem; line-height: 1; font-weight: 600; letter-spacing: -.045em; }
 .tile-hero > p { color: var(--muted); font-size: 0.9375rem; margin-bottom: 14px; }
 .tile-hero .cta { margin-top: auto; }
 
@@ -332,7 +343,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 .tile-navy { background: var(--navy); color: var(--on-navy); }
 .tile-orange { background: var(--accent-bg); color: var(--on-accent); }
 .tile-link .t-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .05em; opacity: .75; font-weight: 600; }
-.tile-link .t-big { font-size: 1.75rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; margin-top: auto; font-variant-numeric: tabular-nums; }
+.tile-link .t-big { font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; margin-top: auto; font-variant-numeric: tabular-nums; }
 .tile-link .t-sub { font-size: 0.8125rem; opacity: .8; line-height: 1.25; }
 .tile-link .t-arrow {
   position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-radius: 50%;
@@ -348,6 +359,52 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
   .tile-hero, .tile-h2, .tile-h3 { grid-row: auto; }
   .tile-link { grid-column: span 1; min-height: 124px; }
 }
+
+/* ═══════════ Effets ═══════════
+   Trois choses seulement, mais partout : une ombre douce en deux couches,
+   un leger soulevement au survol (souris uniquement), un enfoncement au clic.
+   Pas de filtre plein ecran ni de will-change : cf. piege du compositeur. */
+.tile, .panel, .stat-tile, .program-step, .block-card, .repeat-row, .placement-box {
+  transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover, .panel:hover, .stat-tile:hover, .program-step:hover, .block-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(16, 24, 40, .1), 0 2px 6px rgba(16, 24, 40, .06);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  @media (hover: hover) and (pointer: fine) {
+    .tile:hover, .panel:hover, .stat-tile:hover, .program-step:hover, .block-card:hover {
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .5);
+    }
+  }
+}
+.tile:active, .stat-tile:active { transform: translateY(0) scale(.994); }
+
+/* Les tuiles colorees recoivent un voile lumineux en diagonale */
+.tile-navy, .tile-orange, .stat-tile:nth-child(3n+1), .stat-tile:nth-child(3n+2) {
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 62%);
+}
+.tile-hero {
+  background-image: radial-gradient(120% 90% at 100% 0%, rgba(242, 148, 42, .22), transparent 58%);
+}
+
+/* Entree en scene : les tuiles montent les unes apres les autres au chargement */
+@keyframes tile-in { from { opacity: 0; transform: translateY(14px); } }
+.bento > * { animation: tile-in .42s cubic-bezier(.2, .8, .2, 1) both; }
+.bento > :nth-child(1) { animation-delay: .00s; }
+.bento > :nth-child(2) { animation-delay: .04s; }
+.bento > :nth-child(3) { animation-delay: .08s; }
+.bento > :nth-child(4) { animation-delay: .12s; }
+.bento > :nth-child(5) { animation-delay: .16s; }
+.bento > :nth-child(6) { animation-delay: .20s; }
+.bento > :nth-child(7) { animation-delay: .24s; }
+.bento > :nth-child(8) { animation-delay: .28s; }
+.bento > :nth-child(n+9) { animation-delay: .32s; }
+
+/* Le focus clavier reste visible partout */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
 /* ── Conversation ── */
 #view-chat { display: flex; flex-direction: column; height: calc(100vh - 58px); padding-bottom: 14px; }
@@ -479,7 +536,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
   padding: 18px; margin-bottom: 16px;
 }
 .panel h2 {
-  font-size: 1.3125rem; margin-bottom: 10px; font-weight: 700; letter-spacing: -.02em;
+  font-size: 1.375rem; margin-bottom: 10px; font-weight: 600; letter-spacing: -.035em;
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
 }
 .panel > p.muted { font-size: 0.9375rem; }
@@ -524,7 +581,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 .stat-tile:nth-child(3n+2) { background: var(--accent-bg); color: var(--on-accent); }
 .stat-tile:nth-child(3n+2) .st-num, .stat-tile:nth-child(3n+2) .st-label { color: var(--on-accent); }
 .stat-tile .st-num {
-  font-size: 2rem; font-weight: 600; letter-spacing: -.03em; color: var(--text);
+  font-size: 2.25rem; font-weight: 600; letter-spacing: -.04em; color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 .stat-tile .st-label { color: var(--muted); font-size: 0.8125rem; margin-top: 2px; opacity: .85; }
@@ -569,7 +626,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
   padding: 24px; max-width: 580px; width: 100%; max-height: 86vh; overflow-y: auto;
   box-shadow: 0 24px 60px rgba(0, 0, 0, .28);
 }
-.modal h2 { margin-bottom: 10px; font-weight: 700; letter-spacing: -.02em; font-size: 1.375rem; }
+.modal h2 { margin-bottom: 10px; font-weight: 600; letter-spacing: -.035em; font-size: 1.5rem; }
 .field-label { display: block; font-size: 0.8125rem; color: var(--muted); margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
 .field-label .muted { text-transform: none; letter-spacing: 0; font-weight: 400; }
 .key-row { display: flex; gap: 8px; }
@@ -837,7 +894,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 #callOverlay.thinking .ca-flag { animation: breathe 1.9s infinite ease-in-out; }
 @keyframes breathe { 50% { opacity: .4; } }
 
-.call-name { font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; }
+.call-name { font-size: 1.625rem; font-weight: 600; letter-spacing: -.035em; }
 .call-status { color: var(--muted); font-size: 0.9375rem; min-height: 1.3em; display: flex; align-items: center; gap: 7px; }
 .call-caption {
   min-height: 3.6em; max-width: 100%; text-align: center; color: var(--text);
@@ -918,7 +975,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
   background: var(--navy); color: var(--on-navy); margin-bottom: 24px;
 }
 .wel-logo svg { width: 38px; height: 38px; }
-#welcomeOverlay h1 { font-size: 2.4rem; line-height: 1.1; font-weight: 700; letter-spacing: -.035em; }
+#welcomeOverlay h1 { font-size: 2.9rem; line-height: 1; font-weight: 600; letter-spacing: -.05em; }
 #welcomeOverlay h1 span { color: var(--muted); font-weight: 600; font-size: 1.5rem; letter-spacing: -.02em; }
 #welcomeOverlay p { color: var(--muted); margin: 14px 0 28px; line-height: 1.5; }
 
@@ -992,6 +1049,9 @@ svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.22em; 
 
 /* Respecte le reglage systeme : pas d'animation continue si l'utilisateur n'en veut pas */
 @media (prefers-reduced-motion: reduce) {
+  .bento > * { animation: none; }
+  .tile, .panel, .stat-tile, .program-step, .block-card { transition: none; }
+  @media (hover: hover) { .tile:hover, .panel:hover, .stat-tile:hover, .program-step:hover, .block-card:hover { transform: none; } }
   .call-avatar::before { animation: none; }
   .ca-ring { animation: none !important; }
   .mic-btn.listening { animation: none; }
