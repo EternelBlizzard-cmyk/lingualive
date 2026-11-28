@@ -936,6 +936,9 @@ function callOpen() { return !callOverlayEl().hidden; }
 function openCall() {
   if (!state.inSession) return;
   callOverlayEl().hidden = false;
+  // L ambiance du fond prend la couleur du contexte : chaque conversation a
+  // sa lumiere. Le vert de « a toi de parler » la remplace, via le CSS.
+  callOverlayEl().style.setProperty("--call-tint", state.scenario.tint || "#f2942a");
   document.getElementById("callFlag").textContent = state.persona?.name?.[0] || "\u00b7";
   document.getElementById("callName").textContent = state.persona?.name || state.scenario.label;
   document.getElementById("callScenarioLabel").textContent =
